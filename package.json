@@ -21,7 +21,8 @@
     "demo:icons": "tsx scripts/generate-icons.ts",
     "ingest:demo": "tsx scripts/run-demo-ingestion.ts",
     "format": "prettier --write .",
-    "test:sql": "bash tests/sql/run.sh"
+    "test:sql": "bash tests/sql/run.sh",
+    "demo:matching": "tsx scripts/demo/matching-fixtures.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

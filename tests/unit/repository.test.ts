@@ -18,3 +18,13 @@ describe("demo catalogue repository", () => {
     }
   });
 });
+
+describe("live artwork rights", () => {
+  test("artwork is displayed only when its permitted uses include display", async () => {
+    const { displayableArtwork } = await import("@/lib/database/supabase-repository");
+    expect(displayableArtwork({ storage_reference: "a.jpg", permitted_uses: ["display"] })).toBe("a.jpg");
+    expect(displayableArtwork({ storage_reference: "a.jpg", permitted_uses: [] })).toBeNull();
+    expect(displayableArtwork({ storage_reference: "a.jpg", permitted_uses: null })).toBeNull();
+    expect(displayableArtwork(null)).toBeNull();
+  });
+});

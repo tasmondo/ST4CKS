@@ -38,8 +38,8 @@ function weekView(w: Row): WeekView {
 const RELEASE_SELECT = `
   id, title, catalogue_number, barcode, release_date, release_date_precision, release_type, edition, format, origin,
   label:record_labels ( name, label_style ),
-  front:media_assets!releases_artwork_asset_id_fkey ( storage_reference ),
-  back:media_assets!releases_back_artwork_asset_id_fkey ( storage_reference ),
+  front:media_assets!releases_artwork_asset_id_fkey ( storage_reference, permitted_uses ),
+  back:media_assets!releases_back_artwork_asset_id_fkey ( storage_reference, permitted_uses ),
   release_artists ( display_order, artist:artists ( display_name ) ),
   release_genres ( genre_id ),
   release_tracks ( id, side, position, disc_number, track_title_override,
@@ -49,6 +49,11 @@ const RELEASE_SELECT = `
     shop:record_shops ( id, name, location, region ),
     post:source_posts ( canonical_url, source:discovery_sources ( adapter_type ) ) )
 `;
+
+/** Artwork is shown only when its recorded rights permit display; otherwise the UI falls back to the generic sleeve. */
+export function displayableArtwork(asset: { storage_reference?: string | null; permitted_uses?: string[] | null } | null | undefined): string | null {
+  return asset?.storage_reference && asset.permitted_uses?.includes("display") ? asset.storage_reference : null;
+}
 
 function toRelease(r: Row, crate?: ReleaseView["crate"]): ReleaseView {
   const byOrder = (a: Row, b: Row) => a.display_order - b.display_order;
@@ -65,7 +70,7 @@ function toRelease(r: Row, crate?: ReleaseView["crate"]): ReleaseView {
     format: r.format,
     edition: r.edition,
     genres: (r.release_genres ?? []).map((g: Row) => ({ id: g.genre_id, name: GENRE_BY_ID.get(g.genre_id)?.name ?? g.genre_id })),
-    artwork: { front: r.front?.storage_reference ?? null, back: r.back?.storage_reference ?? null, dominant: null },
+    artwork: { front: displayableArtwork(r.front), back: displayableArtwork(r.back), dominant: null },
     tracks: (r.release_tracks ?? [])
       .sort((a: Row, b: Row) => a.disc_number - b.disc_number || String(a.position).localeCompare(String(b.position), "en", { numeric: true }))
       .map((t: Row) => ({

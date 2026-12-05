@@ -19,6 +19,7 @@ function download(name: string, mime: string, body: string) {
 
 export function CollectionView() {
   const { data, hydrated, error, mutate, syncTarget } = useCollection();
+  const saving = useCollection((s) => s.pendingWrites > 0);
   const [text, setText] = useState("");
   const [genre, setGenre] = useState("");
   const [status, setStatus] = useState<"all" | "complete" | "partial">("all");
@@ -34,7 +35,7 @@ export function CollectionView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Collection</h1>
-          <p className="text-sm text-ink-muted" data-testid="collection-summary">
+          <p className="text-sm text-ink-muted" data-testid="collection-summary" data-saving={saving ? "true" : "false"}>
             {all.length} records · {trackCount} tracks · stored {syncTarget === "account" ? "in your CR4TES account" : "on this device"}
           </p>
         </div>

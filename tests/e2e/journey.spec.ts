@@ -159,6 +159,7 @@ test("discovery → crate → inspection → turntable → collection journey", 
   // 28–29. Remove one track; others unaffected (now partial).
   await page.getByTestId("collection-row").getByRole("button", { name: /^Remove / }).first().click();
   await expect(page.getByTestId("collection-status")).toHaveText(`${trackCount - 1} of ${trackCount}`);
+  await expect(page.getByTestId("collection-summary")).toHaveAttribute("data-saving", "false"); // durable before reload
   await page.reload();
   await expect(page.getByTestId("collection-status")).toHaveText(`${trackCount - 1} of ${trackCount}`);
   await shot(page, "29-collection");
