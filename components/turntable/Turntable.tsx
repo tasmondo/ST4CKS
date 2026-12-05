@@ -224,18 +224,21 @@ export function Turntable({ size = "normal" }: { size?: "normal" | "large" }) {
         </span>
       </button>
 
-      {([[RPM_33, "33⅓", 244], [RPM_45, "45", 316]] as const).map(([rpm, label, x]) => (
+      {([[RPM_33, "33⅓", 270], [RPM_45, "45", 334]] as const).map(([rpm, label, x]) => (
         <button
           key={label}
           type="button"
           className="deck-btn deck-focus speed-btn absolute"
-          style={{ left: pct(x - 28, DECK_W), top: pct(726, DECK_H), width: pct(56, DECK_W), height: pct(30, DECK_H) }}
+          style={{ left: pct(x - 27, DECK_W), top: pct(753, DECK_H), width: pct(54, DECK_W), height: pct(26, DECK_H) }}
           aria-pressed={deck.baseRpm === rpm}
           aria-label={`${label} RPM visual platter speed`}
           data-testid={`speed-${label === "45" ? "45" : "33"}`}
           onClick={() => setDeck({ baseRpm: rpm })}
         >
-          <span aria-hidden="true" className={`led led-sm ${deck.baseRpm === rpm ? "led-amber" : ""}`} />
+          <span aria-hidden="true" className="speed-face">
+            <span className={`led led-sm ${deck.baseRpm === rpm ? "led-amber" : ""}`} />
+            <span className="speed-mark">{label}</span>
+          </span>
         </button>
       ))}
 

@@ -117,6 +117,9 @@ export async function play(): Promise<void> {
   try {
     await a.play();
     usePlayback.getState().setPlayback({ error: null });
+    // Ask the service worker to keep this demo recording for offline listening.
+    const url = deck.track.audioUrl;
+    if (url && typeof navigator !== "undefined" && navigator.serviceWorker?.controller) navigator.serviceWorker.controller.postMessage({ type: "CACHE_AUDIO", url });
   } catch (e) {
     const name = e instanceof DOMException ? e.name : "";
     usePlayback.getState().setPlayback({

@@ -130,12 +130,12 @@ body {
 }
 .platter-sheen {
   background: conic-gradient(from 200deg, #ffffff00 0deg, #ffffff2a 18deg, #ffffff00 40deg, #ffffff00 170deg, #ffffff1c 196deg, #ffffff00 222deg, #ffffff00 360deg);
-  mask: radial-gradient(circle, transparent 91.5%, #000 92%);
+  mask: radial-gradient(circle closest-side, transparent 91.5%, #000 92%, #000 99.6%, transparent 100%);
   mix-blend-mode: screen;
 }
 .vinyl-sheen {
   background: conic-gradient(from 215deg, #ffffff00 0deg, #ffffff16 14deg, #ffffff05 30deg, #ffffff00 48deg, #ffffff00 180deg, #ffffff12 196deg, #ffffff04 212deg, #ffffff00 228deg);
-  mask: radial-gradient(circle, transparent 33%, #000 34%, #000 99%, transparent 100%);
+  mask: radial-gradient(circle closest-side, transparent 33%, #000 34%, #000 99%, transparent 100%);
   mix-blend-mode: screen;
 }
 .record-shadow {
@@ -221,6 +221,18 @@ body {
   inset: 18% 14%;
   border-radius: 0.3cqw;
   border: 0.1cqw solid #ffffff14;
+}
+.speed-face {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+}
+.speed-mark {
+  font-family: var(--font-mono);
+  font-size: 1.25cqw;
+  line-height: 1;
+  color: #d6d9db;
+  letter-spacing: 0.02em;
 }
 .led {
   display: inline-block;

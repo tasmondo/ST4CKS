@@ -281,7 +281,7 @@ function Scene({ releases, activeIndex, motion, onSelect, onActivate }: CrateRen
       <ambientLight intensity={0.35} />
       <hemisphereLight args={["#ffe8cf", "#1a1410", 0.55]} />
       <directionalLight
-        position={[0.6, 1.4, 0.9]}
+        position={[0.35, 1.6, 0.7]}
         intensity={2.1}
         color="#fff1df"
         castShadow
@@ -317,9 +317,9 @@ export function Crate3D(props: CrateRendererProps & { onFailure: () => void }) {
         shadows
         dpr={[1, 1.75]}
         gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
-        camera={{ fov: 30, position: [0, 0.58, 0.84], near: 0.05, far: 10 }}
+        camera={{ fov: 32, position: [0, 0.74, 0.66], near: 0.05, far: 10 }}
         onCreated={({ gl, camera }) => {
-          camera.lookAt(0, 0.13, -0.1);
+          camera.lookAt(0, 0.1, -0.13);
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.05;
           gl.domElement.addEventListener("webglcontextlost", (e) => {

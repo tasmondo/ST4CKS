@@ -170,7 +170,7 @@ function editionFrom(text: string): string | null {
 /* Track lists                                                         */
 /* ------------------------------------------------------------------ */
 
-const TRACK_LINE = /^\s*([A-D][1-9]|[1-9]\d?)[.):\s-]+\s*(?:(.+?)\s+[–—-]\s+)?(.+?)(?:\s+\((\d{1,2}:\d{2})\))?\s*$/;
+const TRACK_LINE = /^\s*([A-D][1-9]|[1-9]\d?)[.):\s-]+\s*(?:(.+?)\s+[–—-]\s+)?(.+?)(?:\s+[([]?(\d{1,2}:\d{2})[)\]]?)?\s*$/;
 
 export function parseTrackLines(text: string): ExtractedTrack[] {
   const tracks: ExtractedTrack[] = [];

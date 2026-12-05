@@ -75,8 +75,6 @@ export const Chassis = memo(function Chassis({ quality }: { quality: "high" | "l
       <circle cx="58" cy="612" r="9" fill="#2b1c14" />
 
       {/* Speed markings (closer to the platter than to the start/stop button) */}
-      <text x="244" y="716" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="13" fill="#c9cdd0">33⅓</text>
-      <text x="316" y="716" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="13" fill="#c9cdd0">45</text>
       <text x="104" y="680" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="9.5" letterSpacing="1.8" fill="#93989a">START · STOP</text>
 
       {/* Tonearm base plinth */}
@@ -191,6 +189,8 @@ export const SlipmatArt = memo(function SlipmatArt({ quality }: { quality: "high
             <feComponentTransfer>
               <feFuncA type="linear" slope="0.22" />
             </feComponentTransfer>
+            {/* Clip the noise to the circle (turbulence otherwise fills the square filter region). */}
+            <feComposite in2="SourceGraphic" operator="in" />
           </filter>
         )}
         <path id="sm-arc" d={`M ${-250} 0 A 250 250 0 0 1 250 0`} />

@@ -9,7 +9,7 @@ import path from "node:path";
 import type { Fetcher } from "./adapters";
 
 export function createFixtureFetcher(root: string): Fetcher {
-  return async (url) => {
+  return async (url): Promise<import("./adapters").RawFetch> => {
     const m = /^fixture:\/\/demo\/([^/]+)\/([^/]+)$/.exec(url);
     if (!m) throw new Error(`Fixture fetcher cannot resolve ${url}`);
     const dir = path.join(root, m[1]!);

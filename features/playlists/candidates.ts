@@ -40,12 +40,12 @@ export function generatePlaylistCandidates(
       if (!t) continue;
       const rec = recordings.get(t.recordingId);
       if (!rec) continue;
-      const primary = rec.artistIds[0] ?? "unknown";
-      if ((perArtist.get(primary) ?? 0) >= maxPerArtist) continue;
+      const credited = rec.artistIds.length ? rec.artistIds : ["unknown"];
+      if (credited.some((a) => (perArtist.get(a) ?? 0) >= maxPerArtist)) continue;
       const equivalence = rec.isrc ?? `${rec.artistIds.join("+")}|${normaliseName(rec.title)}|${normaliseVersion(rec.version)}`;
       if (seen.has(equivalence)) continue;
       seen.add(equivalence);
-      perArtist.set(primary, (perArtist.get(primary) ?? 0) + 1);
+      for (const a of credited) perArtist.set(a, (perArtist.get(a) ?? 0) + 1);
       out.push({
         weekId,
         recordingId: rec.id,
