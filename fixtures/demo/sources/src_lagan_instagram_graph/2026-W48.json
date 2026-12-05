@@ -1,0 +1,53 @@
+{
+  "_comment": "SIMULATED Instagram Graph API media response for a fictional account (demo fixture, not live data)",
+  "data": [
+    {
+      "id": "178901085",
+      "caption": "Saskia Arden – Copper Archive (Remixes) (Glasshouse Loops GL020)\nJust landed. Released 7 Nov.\n#progressivehouse",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r043-gl020.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0108",
+      "timestamp": "2026-11-23T11:45:00+0000"
+    },
+    {
+      "id": "178901225",
+      "caption": "Yusuf Okafor & Tallis Thorne – Night Weather (Ladder Theory LT029)\nStaff pick! Released 23 Nov.\n#disco",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r049-lt029.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0122",
+      "timestamp": "2026-11-24T13:43:00+0000"
+    },
+    {
+      "id": "178902695",
+      "caption": "Marek Bexley – Sunken Garden EP (Low Ceiling LC029)\nJust landed. Released 8 Nov.\n#deephouse #house",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r001-lc029.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0269",
+      "timestamp": "2026-11-24T19:53:00+0000"
+    },
+    {
+      "id": "178900855",
+      "caption": "Yusuf Okafor – Distant Current (Lumen Index LI006)\nJust landed. Released 12 Nov.\n#ambient",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r035-li006.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0085",
+      "timestamp": "2026-11-28T14:15:00+0000"
+    },
+    {
+      "id": "178901285",
+      "caption": "Ffion Okafor – Lateral Lantern (Remixes) (Field Theory Records FTR030)\nJust landed. Released 23 Nov.\n#jungle",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r052-ftr030.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0128",
+      "timestamp": "2026-11-28T15:12:00+0000"
+    },
+    {
+      "id": "178901645",
+      "caption": "Hester Rennick & Joaquin Okafor – Sunken Season (Saltmarsh Editions SE010)\nJust landed. Still on rotation in the shop — released 8 Jul.\n#detroitelectro",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r066-se010.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0164",
+      "timestamp": "2026-11-29T18:37:00+0000"
+    }
+  ]
+}

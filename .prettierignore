@@ -1,0 +1,6 @@
+.next
+node_modules
+public/artwork
+public/demo-audio
+fixtures/generated
+package-lock.json

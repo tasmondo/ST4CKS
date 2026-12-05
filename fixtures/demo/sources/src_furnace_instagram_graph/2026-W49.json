@@ -1,0 +1,76 @@
+{
+  "_comment": "SIMULATED Instagram Graph API media response for a fictional account (demo fixture, not live data)",
+  "data": [
+    {
+      "id": "178902247",
+      "caption": "Iona Vance – Distant Circuit (Hollow Cast HC033)\nJust landed. Released 16 Nov.\n#ambient",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r087-hc033.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0224",
+      "timestamp": "2026-11-30T11:20:00+0000"
+    },
+    {
+      "id": "178902177",
+      "caption": "Kofi Quill – Copper Mirror EP (Ninefold NIN006)\nJust landed. Released 29 Nov.\n#disco #ukgarage",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r084-nin006.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0217",
+      "timestamp": "2026-11-30T18:46:00+0000"
+    },
+    {
+      "id": "178902457",
+      "caption": "Kofi Quill – Rotary Tremor (Ninefold NIN007)\nStaff pick! Released 24 Nov.\n#downtempo",
+      "media_type": "IMAGE",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0245",
+      "timestamp": "2026-11-30T20:54:00+0000"
+    },
+    {
+      "id": "178902027",
+      "caption": "Hinterland FM – Amber Weather EP (Fathom Lines FL032)\nJust landed. Released 16 Nov.\n#ambient #downtempo",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r079-fl032.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0202",
+      "timestamp": "2026-12-01T18:24:00+0000"
+    },
+    {
+      "id": "178902367",
+      "caption": "Lowlight Unit – Dust Pressure (Tarmac Bloom TB031)\nStaff pick! Released 17 Nov.\n#house #electrobreaks",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r091-tb031.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0236",
+      "timestamp": "2026-12-02T14:49:00+0000"
+    },
+    {
+      "id": "178902097",
+      "caption": "Tallis Arden – Amber Junction (Fathom Lines FL033)\nStaff pick! Released 24 Nov.\n#acidhouse",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r082-fl033.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0209",
+      "timestamp": "2026-12-03T08:55:00+0000"
+    },
+    {
+      "id": "178901937",
+      "caption": "Tallis Arden – Concrete Ritual (Pressure Valve PV012)\nJust landed. Released 23 Nov.\n#nudisco #disco",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r076-pv012.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0193",
+      "timestamp": "2026-12-03T16:16:00+0000"
+    },
+    {
+      "id": "178902067",
+      "caption": "Night Ferry & Cass Quill – Sunken Archive (Field Theory Records FTR032)\nStaff pick! Released 12 Nov.\n#acidhouse",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r080-ftr032.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0206",
+      "timestamp": "2026-12-05T17:52:00+0000"
+    },
+    {
+      "id": "178902307",
+      "caption": "Ottilie Szabo – Iron Theory (Glasshouse Loops GL022)\nJust landed. Released 19 Nov.\n#dubstep",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r088-gl022.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0230",
+      "timestamp": "2026-12-06T18:50:00+0000"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "SIMULATED Instagram Graph API media response for a fictional account (demo fixture, not live data)",
+  "data": [
+    {
+      "id": "178900595",
+      "caption": "Cass Okafor – Amber Engine (Remixes) (Ladder Theory LT027)\nJust landed. Released 8 Nov.\n#breakbeat",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r023-lt027.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0059",
+      "timestamp": "2026-11-16T18:45:00+0000"
+    },
+    {
+      "id": "178900445",
+      "caption": "Marek Moorhouse – Copper Lantern (Tarmac Bloom TB029)\nJust landed. Released 1 Nov.\n#hardtechno",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r018-tb029.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0044",
+      "timestamp": "2026-11-18T09:26:00+0000"
+    },
+    {
+      "id": "178900625",
+      "caption": "Saskia Lindqvist – Quiet Reflex EP (Lumen Index LI005)\nJust landed. Released 4 Nov.\n#balearic",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r024-li005.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0062",
+      "timestamp": "2026-11-18T13:55:00+0000"
+    },
+    {
+      "id": "178900115",
+      "caption": "Tallis Thorne – Dust Platform EP (Telemetry Sound TS019)\nStaff pick! Released 14 Nov.\n#hypnotictechno #techno",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r004-ts019.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0011",
+      "timestamp": "2026-11-21T15:20:00+0000"
+    }
+  ]
+}

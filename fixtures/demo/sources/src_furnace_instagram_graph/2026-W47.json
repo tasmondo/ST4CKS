@@ -1,0 +1,53 @@
+{
+  "_comment": "SIMULATED Instagram Graph API media response for a fictional account (demo fixture, not live data)",
+  "data": [
+    {
+      "id": "178900507",
+      "caption": "Ottilie Vance – Rotary Pressure EP (Fathom Lines FL029)\nJust landed. Released 10 Nov.\n#leftfield",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r020-fl029.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0050",
+      "timestamp": "2026-11-16T12:33:00+0000"
+    },
+    {
+      "id": "178900307",
+      "caption": "Hester Szabo – Hollow Archive EP (Field Theory Records FTR025)\nJust landed. Released 15 Nov.\n#idm",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r013-ftr025.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0030",
+      "timestamp": "2026-11-16T20:30:00+0000"
+    },
+    {
+      "id": "178900657",
+      "caption": "Hinterland FM & Lowlight Unit – Low Season (Velour Static VS002)\nJust landed. Released 7 Nov.\n#progressivehouse #garagehouse",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r025-vs002.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0065",
+      "timestamp": "2026-11-17T15:40:00+0000"
+    },
+    {
+      "id": "178900287",
+      "caption": "Tallis Arden & Marek Bexley – Amber Frequency (Overpass Tapes OT024)\nJust landed. Released 27 Oct.\n#house",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r011-ot024.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0028",
+      "timestamp": "2026-11-17T16:49:00+0000"
+    },
+    {
+      "id": "178900097",
+      "caption": "Rosalind Lindqvist – Static Ritual (Telemetry Sound TS018)\nJust landed. Released 16 Nov.\n#hardcore",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r003-ts018.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0009",
+      "timestamp": "2026-11-18T10:45:00+0000"
+    },
+    {
+      "id": "178900397",
+      "caption": "Dial Tone Dancers – Sodium Circuit (Wren Dub WD006)\nJust landed. Released 28 Oct.\n#italodisco",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r016-wd006.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0039",
+      "timestamp": "2026-11-18T17:49:00+0000"
+    }
+  ]
+}
