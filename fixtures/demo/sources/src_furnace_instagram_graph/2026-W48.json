@@ -1,0 +1,91 @@
+{
+  "_comment": "SIMULATED Instagram Graph API media response for a fictional account (demo fixture, not live data)",
+  "data": [
+    {
+      "id": "178901357",
+      "caption": "Kofi Achterberg & Ewan Thorne – Signal Orbit (Remixes) (Velour Static VS003)\nStaff pick! Released 11 Nov.\n#house",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r053-vs003.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0135",
+      "timestamp": "2026-11-23T11:41:00+0000"
+    },
+    {
+      "id": "178901157",
+      "caption": "Marek Moorhouse – Inner Fields (Saltmarsh Editions SE009)\nJust landed. Released 4 Nov.\n#drumandbass #ukfunky",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r046-se009.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0115",
+      "timestamp": "2026-11-23T14:46:00+0000"
+    },
+    {
+      "id": "178900977",
+      "caption": "Dev Carrow – Hidden Orbit (Hollow Cast HC031)\nStaff pick! Released 20 Nov.\n#detroittechno",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r040-hc031.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0097",
+      "timestamp": "2026-11-24T20:18:00+0000"
+    },
+    {
+      "id": "178901487",
+      "caption": "Kerbcrawl & Kofi Quill – Night Reflex (Copper Seam CS013)\nJust landed. Released 4 Nov.\n#clubedits #nudisco",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r056-cs013.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0148",
+      "timestamp": "2026-11-25T19:06:00+0000"
+    },
+    {
+      "id": "178901427",
+      "caption": "Iona Mabry – Sunken Engine EP (Quiet Engine QE010)\nJust landed. Released 16 Nov.\n#boogie",
+      "media_type": "IMAGE",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0142",
+      "timestamp": "2026-11-25T20:36:00+0000"
+    },
+    {
+      "id": "178901037",
+      "caption": "Kofi Quill – Concrete Archive (Orrery Records OR020)\nJust landed. Released 14 Nov.\n#ukgarage",
+      "media_type": "IMAGE",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0103",
+      "timestamp": "2026-11-26T12:13:00+0000"
+    },
+    {
+      "id": "178902617",
+      "caption": "Marek Bexley – Hidden Circuit EP (Saltmarsh Editions SE012)\nJust landed. Released Nov.\n#electro #breakbeat",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r105-se012.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0261",
+      "timestamp": "2026-11-27T18:27:00+0000"
+    },
+    {
+      "id": "178900947",
+      "caption": "Dev Rennick – Dust Reflex (Glasshouse Loops GL019)\nJust landed. Released 19 Nov.\n#ukgarage",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r038-gl019.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0094",
+      "timestamp": "2026-11-27T18:30:00+0000"
+    },
+    {
+      "id": "178901127",
+      "caption": "Cass Okafor – Hollow Reflex EP (Orrery Records OR021)\nJust landed. Released 6 Nov.\n#electro",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r045-or021.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0112",
+      "timestamp": "2026-11-28T13:44:00+0000"
+    },
+    {
+      "id": "178900877",
+      "caption": "Nadia Velt – Amber Archive (Ladder Theory LT028)\nStaff pick! Released 15 Nov.\n#2step #ukgarage",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r036-lt028.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0087",
+      "timestamp": "2026-11-28T19:46:00+0000"
+    },
+    {
+      "id": "178900927",
+      "caption": "Tallis Velt & Yusuf Okafor – Concrete Arcade (Paraffin Audio PA006)\nStaff pick! Released 23 Nov.\n#breakbeat",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r037-pa006.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/furnacep0092",
+      "timestamp": "2026-11-29T14:16:00+0000"
+    }
+  ]
+}

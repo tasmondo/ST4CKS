@@ -1,0 +1,83 @@
+{
+  "_comment": "SIMULATED Instagram Graph API media response for a fictional account (demo fixture, not live data)",
+  "data": [
+    {
+      "id": "178902505",
+      "caption": "Dev Velt – Copper Season (Remixes) (Antler Tone AT032)\nJust landed. Released 12 Nov.\n#leftfield",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r096-at032.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0250",
+      "timestamp": "2026-11-30T16:58:00+0000"
+    },
+    {
+      "id": "178902185",
+      "caption": "Kofi Quill – Copper Mirror EP (Ninefold NIN006)\nJust landed. Released 29 Nov.\n#disco #ukgarage",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r084-nin006.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0218",
+      "timestamp": "2026-12-01T15:46:00+0000"
+    },
+    {
+      "id": "178902215",
+      "caption": "Vantablack Choir – Quiet Motion (Antler Tone AT031)\nJust landed. Released 16 Nov.\n#minimal",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r085-at031.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0221",
+      "timestamp": "2026-12-01T16:15:00+0000"
+    },
+    {
+      "id": "178902005",
+      "caption": "Pylon Kids & Ossory – Lateral Harbour (Hollow Cast HC032)\nJust landed. Released 28 Nov.\n#techno #disco",
+      "media_type": "IMAGE",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0200",
+      "timestamp": "2026-12-02T17:01:00+0000"
+    },
+    {
+      "id": "178902745",
+      "caption": "Gig tickets for Friday's warehouse night are on the counter.",
+      "media_type": "IMAGE",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0274",
+      "timestamp": "2026-12-02T17:06:00+0000"
+    },
+    {
+      "id": "178902405",
+      "caption": "Analogue Weather & Dev Rennick – Lateral Frequency (Pressure Valve PV013)\nJust landed. Released 11 Nov.\n#jungle #deephouse",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r093-pv013.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0240",
+      "timestamp": "2026-12-03T10:29:00+0000"
+    },
+    {
+      "id": "178901845",
+      "caption": "Joaquin Carrow & Kerbcrawl – Low Circuit (Copper Seam CS014)\nJust landed. Released 15 Nov.\n#breakbeat",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r073-cs014.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0184",
+      "timestamp": "2026-12-04T11:30:00+0000"
+    },
+    {
+      "id": "178902125",
+      "caption": "Tallis Arden – Amber Junction (Fathom Lines FL033)\nJust landed. Released 24 Nov.\n#acidhouse",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r082-fl033.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0212",
+      "timestamp": "2026-12-06T08:33:00+0000"
+    },
+    {
+      "id": "178902045",
+      "caption": "Hinterland FM – Amber Weather EP (Fathom Lines FL032)\nJust landed. Released 16 Nov.\n#ambient #downtempo",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r079-fl032.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0204",
+      "timestamp": "2026-12-06T14:40:00+0000"
+    },
+    {
+      "id": "178901715",
+      "caption": "Rosalind Crane – Copper Motion (Paraffin Audio PA007)\nJust landed. Released 17 Nov.\n#breakbeat",
+      "media_type": "IMAGE",
+      "media_url": "/artwork/sleeves/r068-pa007.svg",
+      "permalink": "https://instagram.demo-social.invalid/p/laganp0171",
+      "timestamp": "2026-12-06T15:41:00+0000"
+    }
+  ]
+}

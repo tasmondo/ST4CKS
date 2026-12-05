@@ -1,0 +1,248 @@
+[
+  {
+    "id": "shop_brackwater",
+    "name": "Brackwater Vinyl",
+    "town": "Bristol",
+    "region": "South West",
+    "website": "https://brackwater.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@brackwater.vinyl"
+    },
+    "genreSpecialisms": [
+      "dub-techno",
+      "dubstep",
+      "jungle"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Harbourside basement shop, heavy on sound-system pressings."
+  },
+  {
+    "id": "shop_kilnstreet",
+    "name": "Kiln Street Records",
+    "town": "Manchester",
+    "region": "North West",
+    "website": "https://kilnstreet.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@kilnstreetrecords"
+    },
+    "genreSpecialisms": [
+      "house",
+      "disco",
+      "club-edits"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Northern Quarter house and disco specialists."
+  },
+  {
+    "id": "shop_sublevel",
+    "name": "Sublevel Records",
+    "town": "Leeds",
+    "region": "Yorkshire and the Humber",
+    "website": "https://sublevel.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@sublevel.leeds"
+    },
+    "genreSpecialisms": [
+      "techno",
+      "electro",
+      "bassline"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Techno, electro and Yorkshire bassline."
+  },
+  {
+    "id": "shop_saltings",
+    "name": "Saltings Vinyl",
+    "town": "Norwich",
+    "region": "East of England",
+    "website": "https://saltings.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@saltingsvinyl"
+    },
+    "genreSpecialisms": [
+      "ambient",
+      "leftfield",
+      "balearic"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Leftfield, ambient and coastal Balearica."
+  },
+  {
+    "id": "shop_pellferrow",
+    "name": "Pell & Ferrow",
+    "town": "London",
+    "region": "London",
+    "website": "https://pellferrow.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@pellandferrow"
+    },
+    "genreSpecialisms": [
+      "deep-house",
+      "uk-garage",
+      "minimal"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "East London counter for deep house and garage."
+  },
+  {
+    "id": "shop_northlight",
+    "name": "Northlight Disc Exchange",
+    "town": "Glasgow",
+    "region": "Scotland",
+    "website": "https://northlight.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@northlight.discs"
+    },
+    "genreSpecialisms": [
+      "techno",
+      "acid-house",
+      "electro"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Glasgow techno and acid since forever."
+  },
+  {
+    "id": "shop_tidemark",
+    "name": "Tidemark Audio Goods",
+    "town": "Brighton",
+    "region": "South East",
+    "website": "https://tidemark.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@tidemark.audio"
+    },
+    "genreSpecialisms": [
+      "breakbeat",
+      "drum-and-bass",
+      "nu-disco"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Breaks, drum & bass and seafront disco."
+  },
+  {
+    "id": "shop_quartertone",
+    "name": "Quarter Tone",
+    "town": "Birmingham",
+    "region": "West Midlands",
+    "website": "https://quartertone.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@quartertone.brum"
+    },
+    "genreSpecialisms": [
+      "techno",
+      "house"
+    ],
+    "independenceStatus": "group:Ridgeway Music Group",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Part of the (fictional) Ridgeway Music Group."
+  },
+  {
+    "id": "shop_ashgrove",
+    "name": "Ashgrove Wax",
+    "town": "Cardiff",
+    "region": "Wales",
+    "website": "https://ashgrove.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@ashgrovewax"
+    },
+    "genreSpecialisms": [
+      "house",
+      "uk-funky",
+      "2-step"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Cardiff arcade shop with a weekly email."
+  },
+  {
+    "id": "shop_millrace",
+    "name": "Mill Race Music",
+    "town": "Nottingham",
+    "region": "East Midlands",
+    "website": "https://millrace.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@millracemusic"
+    },
+    "genreSpecialisms": [
+      "house",
+      "techno",
+      "disco"
+    ],
+    "independenceStatus": "group:Ridgeway Music Group",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Part of the (fictional) Ridgeway Music Group."
+  },
+  {
+    "id": "shop_lagan",
+    "name": "Lagan Signal",
+    "town": "Belfast",
+    "region": "Northern Ireland",
+    "website": "https://lagan.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@lagan.signal"
+    },
+    "genreSpecialisms": [
+      "techno",
+      "electro",
+      "idm"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Belfast electronics, posts drops on socials."
+  },
+  {
+    "id": "shop_furnace",
+    "name": "Furnace Lane Discs",
+    "town": "Sheffield",
+    "region": "Yorkshire and the Humber",
+    "website": "https://furnace.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@furnacelane"
+    },
+    "genreSpecialisms": [
+      "bassline",
+      "electro",
+      "hardcore"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Steel City bleeps, bass and breakbeat."
+  },
+  {
+    "id": "shop_eastbank",
+    "name": "Eastbank Record Co-op",
+    "town": "Newcastle",
+    "region": "North East",
+    "website": "https://eastbank.demo-shop.invalid",
+    "socialHandles": {
+      "instagram": "@eastbank.coop"
+    },
+    "genreSpecialisms": [
+      "disco",
+      "boogie",
+      "italo-disco"
+    ],
+    "independenceStatus": "independent",
+    "activeStatus": "active",
+    "origin": "demo",
+    "blurb": "Member-run co-op; submits picks by spreadsheet."
+  }
+]

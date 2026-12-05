@@ -1,0 +1,879 @@
+{
+  "_comment": "SIMULATED provider search results for fictional recordings. Not real Spotify data.",
+  "cases": [
+    {
+      "id": "M01",
+      "description": "Exact ISRC match",
+      "local": {
+        "title": "Quiet Engine",
+        "artists": [
+          "Halden Ward"
+        ],
+        "durationMs": 362000,
+        "isrc": "XXC4T2600001",
+        "releaseTitle": "Quiet Engine EP"
+      },
+      "candidates": [
+        {
+          "id": "fixture001",
+          "uri": "spotify:track:fixture001",
+          "name": "Quiet Engine",
+          "artists": [
+            "Halden Ward"
+          ],
+          "durationMs": 361000,
+          "isrc": "XXC4T2600001",
+          "albumName": "Quiet Engine EP"
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture001"
+      }
+    },
+    {
+      "id": "M02",
+      "description": "ISRC match with provider dash-version style",
+      "local": {
+        "title": "Lowland Pressure",
+        "version": "Dub",
+        "artists": [
+          "Mira Okafor"
+        ],
+        "durationMs": 401000,
+        "isrc": "XXC4T2600002"
+      },
+      "candidates": [
+        {
+          "id": "fixture002",
+          "uri": "spotify:track:fixture002",
+          "name": "Lowland Pressure - Dub",
+          "artists": [
+            "Mira Okafor"
+          ],
+          "durationMs": 402000,
+          "isrc": "XXC4T2600002"
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture002"
+      }
+    },
+    {
+      "id": "M03",
+      "description": "ISRC equal but metadata inconsistent → review",
+      "local": {
+        "title": "Signal Fires",
+        "artists": [
+          "Tessellate"
+        ],
+        "durationMs": 389000,
+        "isrc": "XXC4T2600003"
+      },
+      "candidates": [
+        {
+          "id": "fixture003",
+          "uri": "spotify:track:fixture003",
+          "name": "Completely Different Song",
+          "artists": [
+            "Someone Else"
+          ],
+          "durationMs": 120000,
+          "isrc": "XXC4T2600003"
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture003"
+      }
+    },
+    {
+      "id": "M04",
+      "description": "ISRC disambiguates two identical-looking candidates",
+      "local": {
+        "title": "Night Bus Theory",
+        "artists": [
+          "Corin Vale"
+        ],
+        "durationMs": 333000,
+        "isrc": "XXC4T2600004"
+      },
+      "candidates": [
+        {
+          "id": "fixture005",
+          "uri": "spotify:track:fixture005",
+          "name": "Night Bus Theory",
+          "artists": [
+            "Corin Vale"
+          ],
+          "durationMs": 333000,
+          "isrc": "XXC4T2699999"
+        },
+        {
+          "id": "fixture004",
+          "uri": "spotify:track:fixture004",
+          "name": "Night Bus Theory",
+          "artists": [
+            "Corin Vale"
+          ],
+          "durationMs": 333000,
+          "isrc": "XXC4T2600004"
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture004"
+      }
+    },
+    {
+      "id": "M05",
+      "description": "ISRC case-insensitive",
+      "local": {
+        "title": "Glasshouse",
+        "artists": [
+          "Ines Marr"
+        ],
+        "durationMs": 299000,
+        "isrc": "XXC4T2600005"
+      },
+      "candidates": [
+        {
+          "id": "fixture006",
+          "uri": "spotify:track:fixture006",
+          "name": "Glasshouse",
+          "artists": [
+            "Ines Marr"
+          ],
+          "durationMs": 298000,
+          "isrc": "xxc4t2600005"
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture006"
+      }
+    },
+    {
+      "id": "M06",
+      "description": "ISRC match but not playable in market → review",
+      "local": {
+        "title": "Brick Lane Echo",
+        "artists": [
+          "Pell & Strand"
+        ],
+        "durationMs": 344000,
+        "isrc": "XXC4T2600006"
+      },
+      "candidates": [
+        {
+          "id": "fixture007",
+          "uri": "spotify:track:fixture007",
+          "name": "Brick Lane Echo",
+          "artists": [
+            "Pell & Strand"
+          ],
+          "durationMs": 344000,
+          "isrc": "XXC4T2600006",
+          "isPlayable": false
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture007"
+      }
+    },
+    {
+      "id": "M07",
+      "description": "Exact metadata, no ISRC",
+      "local": {
+        "title": "Copper Wire",
+        "artists": [
+          "Ludo Feng"
+        ],
+        "durationMs": 375500,
+        "releaseTitle": "Copper Wire"
+      },
+      "candidates": [
+        {
+          "id": "fixture008",
+          "uri": "spotify:track:fixture008",
+          "name": "Copper Wire",
+          "artists": [
+            "Ludo Feng"
+          ],
+          "durationMs": 375000,
+          "albumName": "Copper Wire"
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture008"
+      }
+    },
+    {
+      "id": "M08",
+      "description": "Original Mix ≡ untitled version",
+      "local": {
+        "title": "Copper Wire",
+        "artists": [
+          "Ludo Feng"
+        ],
+        "durationMs": 376000
+      },
+      "candidates": [
+        {
+          "id": "fixture009",
+          "uri": "spotify:track:fixture009",
+          "name": "Copper Wire - Original Mix",
+          "artists": [
+            "Ludo Feng"
+          ],
+          "durationMs": 375000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture009"
+      }
+    },
+    {
+      "id": "M09",
+      "description": "Diacritics normalised",
+      "local": {
+        "title": "Cafe Sous Sol",
+        "artists": [
+          "Amelie Roux"
+        ],
+        "durationMs": 311000
+      },
+      "candidates": [
+        {
+          "id": "fixture010",
+          "uri": "spotify:track:fixture010",
+          "name": "Café Sous-Sol",
+          "artists": [
+            "Amélie Roux"
+          ],
+          "durationMs": 310000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture010"
+      }
+    },
+    {
+      "id": "M10",
+      "description": "Featured artist in title",
+      "local": {
+        "title": "Harbour Lights",
+        "artists": [
+          "Kestrel",
+          "Dela Moss"
+        ],
+        "durationMs": 287000
+      },
+      "candidates": [
+        {
+          "id": "fixture011",
+          "uri": "spotify:track:fixture011",
+          "name": "Harbour Lights (feat. Dela Moss)",
+          "artists": [
+            "Kestrel"
+          ],
+          "durationMs": 287000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture011"
+      }
+    },
+    {
+      "id": "M11",
+      "description": "VIP version agrees",
+      "local": {
+        "title": "Steppers Code (VIP)",
+        "artists": [
+          "Rook District"
+        ],
+        "durationMs": 356000
+      },
+      "candidates": [
+        {
+          "id": "fixture012",
+          "uri": "spotify:track:fixture012",
+          "name": "Steppers Code - VIP",
+          "artists": [
+            "Rook District"
+          ],
+          "durationMs": 355000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture012"
+      }
+    },
+    {
+      "id": "M12",
+      "description": "Leading 'The' ignored",
+      "local": {
+        "title": "Long Field",
+        "artists": [
+          "Orchard Set"
+        ],
+        "durationMs": 402000
+      },
+      "candidates": [
+        {
+          "id": "fixture013",
+          "uri": "spotify:track:fixture013",
+          "name": "The Long Field",
+          "artists": [
+            "The Orchard Set"
+          ],
+          "durationMs": 402000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture013"
+      }
+    },
+    {
+      "id": "M13",
+      "description": "& vs and",
+      "local": {
+        "title": "Salt and Iron",
+        "artists": [
+          "Brae"
+        ],
+        "durationMs": 269000
+      },
+      "candidates": [
+        {
+          "id": "fixture014",
+          "uri": "spotify:track:fixture014",
+          "name": "Salt & Iron",
+          "artists": [
+            "Brae"
+          ],
+          "durationMs": 268000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture014"
+      }
+    },
+    {
+      "id": "M14",
+      "description": "Prefer studio version over live",
+      "local": {
+        "title": "Undertow",
+        "artists": [
+          "Noa Sefton"
+        ],
+        "durationMs": 300000
+      },
+      "candidates": [
+        {
+          "id": "fixture016",
+          "uri": "spotify:track:fixture016",
+          "name": "Undertow - Live",
+          "artists": [
+            "Noa Sefton"
+          ],
+          "durationMs": 340000
+        },
+        {
+          "id": "fixture015",
+          "uri": "spotify:track:fixture015",
+          "name": "Undertow",
+          "artists": [
+            "Noa Sefton"
+          ],
+          "durationMs": 301000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture015"
+      }
+    },
+    {
+      "id": "M15",
+      "description": "Remaster of untitled version → review (different master)",
+      "local": {
+        "title": "Fenland Rain",
+        "artists": [
+          "Juniper Holt"
+        ],
+        "durationMs": 254000
+      },
+      "candidates": [
+        {
+          "id": "fixture017",
+          "uri": "spotify:track:fixture017",
+          "name": "Fenland Rain - 2026 Remaster",
+          "artists": [
+            "Juniper Holt"
+          ],
+          "durationMs": 255000
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture017"
+      }
+    },
+    {
+      "id": "M16",
+      "description": "Extended Mix agrees",
+      "local": {
+        "title": "Tidal Lock",
+        "version": "Extended Mix",
+        "artists": [
+          "Okon"
+        ],
+        "durationMs": 410000
+      },
+      "candidates": [
+        {
+          "id": "fixture018",
+          "uri": "spotify:track:fixture018",
+          "name": "Tidal Lock (Extended Mix)",
+          "artists": [
+            "Okon"
+          ],
+          "durationMs": 412000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture018"
+      }
+    },
+    {
+      "id": "M17",
+      "description": "Duration off by 8s → review",
+      "local": {
+        "title": "Copper Wire",
+        "artists": [
+          "Ludo Feng"
+        ],
+        "durationMs": 375000
+      },
+      "candidates": [
+        {
+          "id": "fixture019",
+          "uri": "spotify:track:fixture019",
+          "name": "Copper Wire",
+          "artists": [
+            "Ludo Feng"
+          ],
+          "durationMs": 383000
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture019"
+      }
+    },
+    {
+      "id": "M18",
+      "description": "Unknown candidate duration",
+      "local": {
+        "title": "Night Garden",
+        "artists": [
+          "Selwyn",
+          "Ada Price"
+        ],
+        "durationMs": 300000
+      },
+      "candidates": [
+        {
+          "id": "fixture020",
+          "uri": "spotify:track:fixture020",
+          "name": "Night Garden",
+          "artists": [
+            "Selwyn"
+          ],
+          "durationMs": null
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture020"
+      }
+    },
+    {
+      "id": "M19",
+      "description": "Two near-identical candidates (different URIs) → ambiguous review",
+      "local": {
+        "title": "Rail Yard",
+        "artists": [
+          "Ostra"
+        ],
+        "durationMs": 300000
+      },
+      "candidates": [
+        {
+          "id": "fixture021",
+          "uri": "spotify:track:fixture021",
+          "name": "Rail Yard",
+          "artists": [
+            "Ostra"
+          ],
+          "durationMs": 299000
+        },
+        {
+          "id": "fixture022",
+          "uri": "spotify:track:fixture022",
+          "name": "Rail Yard",
+          "artists": [
+            "Ostra"
+          ],
+          "durationMs": 300000
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture021"
+      }
+    },
+    {
+      "id": "M20",
+      "description": "Local has no version, candidate is an Edit → review",
+      "local": {
+        "title": "Mothlight",
+        "artists": [
+          "Veer"
+        ],
+        "durationMs": 241000
+      },
+      "candidates": [
+        {
+          "id": "fixture023",
+          "uri": "spotify:track:fixture023",
+          "name": "Mothlight - Edit",
+          "artists": [
+            "Veer"
+          ],
+          "durationMs": 240000
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture023"
+      }
+    },
+    {
+      "id": "M21",
+      "description": "Metadata exact but unplayable → review",
+      "local": {
+        "title": "Sundial",
+        "artists": [
+          "Hollis Arden"
+        ],
+        "durationMs": 318000
+      },
+      "candidates": [
+        {
+          "id": "fixture024",
+          "uri": "spotify:track:fixture024",
+          "name": "Sundial",
+          "artists": [
+            "Hollis Arden"
+          ],
+          "durationMs": 318000,
+          "isPlayable": false
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture024"
+      }
+    },
+    {
+      "id": "M22",
+      "description": "Slight title variation",
+      "local": {
+        "title": "Pressure Drop Theories",
+        "artists": [
+          "Kofi Lane"
+        ],
+        "durationMs": 344000
+      },
+      "candidates": [
+        {
+          "id": "fixture025",
+          "uri": "spotify:track:fixture025",
+          "name": "Pressure Drop Theory",
+          "artists": [
+            "Kofi Lane"
+          ],
+          "durationMs": 344000
+        }
+      ],
+      "expected": {
+        "decision": "review",
+        "candidateId": "fixture025"
+      }
+    },
+    {
+      "id": "M23",
+      "description": "Artist spelling variant",
+      "local": {
+        "title": "Lantern",
+        "artists": [
+          "Mae Corigan"
+        ],
+        "durationMs": 281000
+      },
+      "candidates": [
+        {
+          "id": "fixture026",
+          "uri": "spotify:track:fixture026",
+          "name": "Lantern",
+          "artists": [
+            "Mae Corrigan"
+          ],
+          "durationMs": 280000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture026"
+      }
+    },
+    {
+      "id": "M24",
+      "description": "Version word inside base title (not a version)",
+      "local": {
+        "title": "Orbit Dub",
+        "artists": [
+          "Kessler"
+        ],
+        "durationMs": 360000
+      },
+      "candidates": [
+        {
+          "id": "fixture027",
+          "uri": "spotify:track:fixture027",
+          "name": "Orbit Dub",
+          "artists": [
+            "Kessler"
+          ],
+          "durationMs": 360000
+        }
+      ],
+      "expected": {
+        "decision": "auto",
+        "candidateId": "fixture027"
+      }
+    },
+    {
+      "id": "M25",
+      "description": "Remix must not match original",
+      "local": {
+        "title": "Lowland Pressure",
+        "artists": [
+          "Mira Okafor"
+        ],
+        "durationMs": 401000
+      },
+      "candidates": [
+        {
+          "id": "fixture028",
+          "uri": "spotify:track:fixture028",
+          "name": "Lowland Pressure - Remix",
+          "artists": [
+            "Mira Okafor",
+            "Taz Ellery"
+          ],
+          "durationMs": 405000
+        }
+      ],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    },
+    {
+      "id": "M26",
+      "description": "Dub vs VIP mismatch",
+      "local": {
+        "title": "Steppers Code",
+        "version": "VIP",
+        "artists": [
+          "Rook District"
+        ],
+        "durationMs": 355000
+      },
+      "candidates": [
+        {
+          "id": "fixture029",
+          "uri": "spotify:track:fixture029",
+          "name": "Steppers Code (Dub)",
+          "artists": [
+            "Rook District"
+          ],
+          "durationMs": 355000
+        }
+      ],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    },
+    {
+      "id": "M27",
+      "description": "Same title, different artist",
+      "local": {
+        "title": "Copper Wire",
+        "artists": [
+          "Ludo Feng"
+        ],
+        "durationMs": 375000
+      },
+      "candidates": [
+        {
+          "id": "fixture030",
+          "uri": "spotify:track:fixture030",
+          "name": "Copper Wire",
+          "artists": [
+            "Wire & Copper Band"
+          ],
+          "durationMs": 375000
+        }
+      ],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    },
+    {
+      "id": "M28",
+      "description": "Same artist, different title",
+      "local": {
+        "title": "Glasshouse",
+        "artists": [
+          "Ines Marr"
+        ],
+        "durationMs": 298000
+      },
+      "candidates": [
+        {
+          "id": "fixture031",
+          "uri": "spotify:track:fixture031",
+          "name": "Glass Atlas",
+          "artists": [
+            "Ines Marr"
+          ],
+          "durationMs": 298000
+        }
+      ],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    },
+    {
+      "id": "M29",
+      "description": "No candidates",
+      "local": {
+        "title": "Unreleased Plate",
+        "artists": [
+          "Anon"
+        ],
+        "durationMs": 300000
+      },
+      "candidates": [],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    },
+    {
+      "id": "M30",
+      "description": "Duration off by >1 min (likely radio edit/different recording)",
+      "local": {
+        "title": "Undertow",
+        "artists": [
+          "Noa Sefton"
+        ],
+        "durationMs": 301000
+      },
+      "candidates": [
+        {
+          "id": "fixture032",
+          "uri": "spotify:track:fixture032",
+          "name": "Undertow",
+          "artists": [
+            "Noa Sefton"
+          ],
+          "durationMs": 190000
+        }
+      ],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    },
+    {
+      "id": "M31",
+      "description": "Instrumental must not match vocal original",
+      "local": {
+        "title": "Signal Fires",
+        "artists": [
+          "Tessellate"
+        ],
+        "durationMs": 389000
+      },
+      "candidates": [
+        {
+          "id": "fixture033",
+          "uri": "spotify:track:fixture033",
+          "name": "Signal Fires (Instrumental)",
+          "artists": [
+            "Tessellate"
+          ],
+          "durationMs": 389000
+        }
+      ],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    },
+    {
+      "id": "M32",
+      "description": "Cover/karaoke impostor",
+      "local": {
+        "title": "Harbour Lights",
+        "artists": [
+          "Kestrel"
+        ],
+        "durationMs": 287000
+      },
+      "candidates": [
+        {
+          "id": "fixture034",
+          "uri": "spotify:track:fixture034",
+          "name": "Karaoke Version - Harbour Lights",
+          "artists": [
+            "Party Hits Collective"
+          ],
+          "durationMs": 287000
+        }
+      ],
+      "expected": {
+        "decision": "none",
+        "candidateId": null
+      }
+    }
+  ]
+}

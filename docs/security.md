@@ -1,0 +1,50 @@
+# Security
+
+## Secrets
+
+- Server secrets live in server-only env vars: `SUPABASE_SERVICE_ROLE_KEY`, `SPOTIFY_CLIENT_SECRET`, `META_*`, `TOKEN_ENCRYPTION_KEY`, `CRON_INTERNAL_SECRET`. Only `NEXT_PUBLIC_SUPABASE_URL` / `_PUBLISHABLE_KEY` and `NEXT_PUBLIC_APP_URL` are exposed to browsers.
+- Server modules import `server-only`, so importing them into a client component fails the build.
+- The e2e security test downloads the client JS chunks loaded by the home page and fails if any contains a server secret's env name. It also checks that cron, export and a forged OAuth callback are refused.
+- `redactSecrets()` strips bearer tokens, keys and JWT-like strings from logged error output. User-facing errors are generic.
+- No credentials are committed. `.env*` is git-ignored, and `.env.example` holds empty values only.
+
+## Tokens
+
+- Spotify tokens are AES-256-GCM encrypted with a random 96-bit IV and context-bound AAD (`cr4tes:spotify:v1`). The format is `v1.iv.tag.ciphertext`, and tampering or a wrong key fails closed.
+- They are stored in an `HttpOnly`, `SameSite=Lax` cookie, which is `Secure` in production.
+- The PKCE verifier and `state` are encrypted the same way, scoped to `/api/spotify`, and expire after 10 minutes. They are single-use: the cookie is deleted on read, with its matching path.
+
+## Database (Supabase / Postgres)
+
+RLS is enabled on **every** table. These boundaries are verified by `npm run test:sql` against the real migrations:
+
+- Catalogue tables are publicly readable. Unpublished crates are visible only to admins.
+- Per-user tables (collections, saves, preferences, weekly playlists) are visible only to their owner via `current_app_user_id()`. Writes into another user's collection are rejected by `WITH CHECK`.
+- `provider_connections` (encrypted credentials) and `provider_cache` have no client policies **and** no client privileges. Users read connection status through the token-free `my_provider_connections` view.
+- Users cannot change their own `role`; a trigger requires the service role.
+- Job, publishing and retention procedures (`claim_jobs`, `complete_job`, `fail_job`, `publish_crate`, `apply_retention`) are revoked from `anon` and `authenticated`.
+- `delete_my_account()` removes the auth user, and cascades delete only that user's data.
+- An integrity trigger rejects a track save whose release track doesn't belong to the given release and recording.
+
+## HTTP
+
+- **CSP:** `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`. `form-action` allows only self and `accounts.spotify.com`. `connect-src` is self plus the configured Supabase origin.
+- **Known gap:** `script-src` keeps `'unsafe-inline'` because Next's inline bootstrap needs it. A nonce-based CSP via middleware is the next step.
+- **Other headers:** HSTS (production), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, and no `X-Powered-By`.
+- **Cron:** `/api/cron/*` requires a bearer secret of at least 16 characters, compared in constant time. Without a configured secret, every request gets 401.
+- **Disconnect:** the POST rejects cross-origin `Origin` headers.
+- **Admin:** `/admin` is read-only in demo mode. In live mode it requires the `admin` role (`getAdminAccess`).
+
+## Ingestion
+
+- `safeFetch` (for the live fetcher, not yet wired in) enforces:
+  - HTTP(S) only, with a host allowlist per source;
+  - rejection of private, loopback and link-local addresses after DNS resolution;
+  - manual redirect handling with re-validation, at most 3 hops;
+  - a 10 s timeout and a 2 MB cap.
+- Fetched HTML is converted to text (`htmlToText`) before extraction. Nothing from a source is rendered as HTML.
+- CSV export prefixes cells that begin with `= + - @` or a tab/CR, to prevent formula injection.
+
+## Out of scope by policy
+
+No unauthorised social-media scraping, no bypassing authentication or anti-bot measures, no Spotify audio download, caching or redistribution, and no DRM circumvention. Instagram is accessed only via the official Graph API with the account owner's permission.
