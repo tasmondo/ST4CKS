@@ -261,7 +261,7 @@ test("security: no server secrets or privileged env names in client bundles; pro
   const scripts = await page.$$eval("script[src]", (s) => s.map((x) => (x as HTMLScriptElement).src));
   for (const src of scripts) {
     const body = await (await request.get(src)).text();
-    expect(body).not.toMatch(/SUPABASE_SERVICE_ROLE_KEY|SPOTIFY_CLIENT_SECRET|TOKEN_ENCRYPTION_KEY|CRON_INTERNAL_SECRET|META_APP_SECRET/);
+    expect(body).not.toMatch(/SUPABASE_SERVICE_ROLE_KEY|DATABASE_URL|SPOTIFY_CLIENT_SECRET|TOKEN_ENCRYPTION_KEY|CRON_INTERNAL_SECRET|META_APP_SECRET|META_ACCESS_TOKEN/);
   }
   const cron = await request.post("/api/cron/ingest");
   expect(cron.status()).toBe(401);

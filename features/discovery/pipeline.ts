@@ -68,7 +68,7 @@ export interface WeekResult {
   scores: ReleaseScore[];
   crate: WeeklyCrate;
   playlist: PlaylistCandidate[];
-  classifications: Array<{ releaseId: string; classification: Classification; reason: string }>;
+  classifications: Array<{ releaseId: string; classification: Classification; confidence: number; reason: string }>;
 }
 
 export interface PipelineResult {
@@ -224,7 +224,7 @@ export function runPipeline(
         },
       };
       const decision = classifyRelease(merged, { observedDate, lookbackDays: lookback });
-      classifications.push({ releaseId, classification: decision.classification, reason: decision.reason });
+      classifications.push({ releaseId, classification: decision.classification, confidence: decision.confidence, reason: decision.reason });
 
       const prov = catalogue.provenance.get(releaseId);
       const fv = (field: string): FieldVerification => {
@@ -297,8 +297,8 @@ export function runPipeline(
     };
     const playlist = generatePlaylistCandidates(week.id, chosen.map((c) => c.releaseId), tracksByRelease, catalogue.recordings);
     weekResults.push({ week, scores, crate, playlist, classifications });
-    log.push({ level: "info", message: `${week.id}: ${byRelease.size} candidate releases, ${chosen.length} published` });
-    if (chosen.length === 0) log.push({ level: "warn", message: `${week.id}: no qualifying releases — empty crate published honestly` });
+    log.push({ level: "info", message: `${week.id}: ${byRelease.size} candidate releases, ${chosen.length} selected for the crate` });
+    if (chosen.length === 0) log.push({ level: "warn", message: `${week.id}: no qualifying releases — its crate is empty (shown as empty if published, never padded)` });
   }
 
   // Keep eligible classes referenced for tree-shaking clarity.

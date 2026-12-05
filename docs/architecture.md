@@ -34,7 +34,13 @@ fixtures/            demo world (labelled truth), generated catalogue, matching 
 
 **Demo mode.** `scripts/generate-demo.ts` writes a fictional world: shops, posts as RSS/JSON-LD/newsletter/CSV fixtures, and labelled truth. It then runs those fixtures through the **production adapters and pipeline** (`features/ingestion/demo-run.ts` → `runPipeline`) and writes `fixtures/generated/demo-catalog.json`. At runtime `DemoCatalogRepository` reads that file. The demo crate is therefore real pipeline output, not hand-written data. The pipeline integration test checks it against the labelled truth.
 
-**Live mode.** `getCatalogRepository()` returns `SupabaseCatalogRepository` and never falls back to demo data. Reads go through Postgres with RLS. The live ingestion worker (fetch permitted sources, then persist via `publish_crate`) is **not wired**: the procedures and adapters exist, but `/api/cron/ingest` answers `awaiting_configuration`.
+**Live mode.** `getCatalogRepository()` returns `SupabaseCatalogRepository` and never falls back to demo data. Reads go through Postgres with RLS, using the publishable key. Writes come only from the live ingestion worker:
+
+- `features/ingestion/live-worker.ts` orchestrates a run against a store port. `features/ingestion/live-plan.ts` holds the pure week and schedule rules.
+- `lib/database/ingestion-store.ts` is the store: Postgres over `DATABASE_URL`, which bypasses RLS and is server-only.
+- `lib/ingestion/live-run.ts` composes the job queue, run lock and per-source fetchers.
+
+Catalogue UUIDs are derived from the pipeline's deterministic keys (`lib/database/ids.ts`), so every write is an idempotent upsert. See [discovery-operations.md](discovery-operations.md#live-ingestion-worker).
 
 **Collections.** `stores/collection.ts` applies mutations optimistically using `features/collections/logic.ts`, writes through to IndexedDB, and in account mode queues an outbox entry. A single-flight `hydrate()` is awaited by every mutation, so a concurrent load cannot overwrite a fresh change. `pendingWrites` lets the UI and the e2e tests wait for durability.
 

@@ -24,7 +24,7 @@ npm run build && npm start
 | Mode | How to enable | What it does |
 | --- | --- | --- |
 | **Demo** (default) | nothing to configure | Demo shops, the 3-week archive (2026-W47 to W49) and 12 playable original tracks. Collections stay in the browser (IndexedDB). |
-| **Live Discovery** | `CR4TES_MODE=live`, Supabase keys, `ENABLE_LIVE_INGESTION=true`, `CRON_INTERNAL_SECRET` | Turns on the live code paths: the Supabase repository, the cron endpoint and the source adapters (RSS, sitemaps, JSON-LD; Instagram only through the official Graph API, with `ENABLE_META_INGESTION` and Meta credentials). **Partial:** the adapters and pipeline are tested on fixtures only, and the step that writes live ingestion results to Postgres is not built, so `/api/cron/ingest` reports `awaiting_configuration` in live mode. See [docs/discovery-operations.md](docs/discovery-operations.md). |
+| **Live Discovery** | `CR4TES_MODE=live`, Supabase keys, `DATABASE_URL`, `ENABLE_LIVE_INGESTION=true`, `CRON_INTERNAL_SECRET`, plus permitted source rows | The live ingestion worker retrieves enabled, permitted sources through the SSRF-guarded fetcher. Supported sources: RSS/Atom, JSON-LD pages, newsletters, CSV and product feeds, and Instagram only through the official Graph API (with `ENABLE_META_INGESTION` and Meta credentials). The worker stores posts, runs the pipeline, writes the catalogue, scores and review items to Postgres, and publishes each closed week's crate after Monday 09:00 London time. Run it from `/api/cron/ingest` or `npm run ingest:live`. **Tested against Postgres with fixture sources; not yet run against real shop sources.** See [docs/discovery-operations.md](docs/discovery-operations.md). |
 | **Connected Playback** | Spotify app credentials, `TOKEN_ENCRYPTION_KEY`, `ENABLE_SPOTIFY_MATCHING` / `ENABLE_SPOTIFY_EXPORT` | Matches tracks to Spotify and exports "CR4TES — Weekly Digs — [range]" playlists to your account. Spotify never drives the turntable (`ENABLE_SPOTIFY_TURNTABLE_SYNC` stays `false`). |
 
 Every setting is listed in [`.env.example`](.env.example). Copy it to `.env.local`. Server secrets have no `NEXT_PUBLIC_` prefix and never reach the browser; an e2e test checks the client bundles for them.
@@ -57,6 +57,8 @@ Every setting is listed in [`.env.example`](.env.example). Copy it to `.env.loca
 | `npm run lint` / `typecheck` | ESLint, `tsc --noEmit` |
 | `npm test` | Vitest unit and integration (pipeline benchmark, matching fixtures, collections, Spotify, security) |
 | `npm run test:e2e` | Playwright journey, mobile, reduced motion, no-WebGL fallback, axe and security (runs `next start` on port 3100; build first) |
+| `npm run test:db` | Live ingestion worker against a throwaway Postgres with the real migrations (needs `CR4TES_TEST_DATABASE_URL`; skipped in `npm test` without it) |
+| `npm run ingest:live` | Run one live ingestion job from the command line (`-- --force` to retrieve every enabled source now) |
 | `npm run test:sql` | Applies the real Supabase migrations to a throwaway Postgres and runs RLS tests (needs `PGHOST` / `PGPORT` / `PGUSER`) |
 | `npm run demo:generate` | Regenerates the demo world, then runs it through the **real** adapters and pipeline into `fixtures/generated/demo-catalog.json` |
 | `npm run demo:audio` / `demo:icons` | Regenerates the original synthesised audio and the PWA icons |

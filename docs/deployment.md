@@ -21,9 +21,10 @@ Any Node 22 host that runs `next start` works, as does Vercel.
 
 ## Scheduled ingestion
 
-1. Set `CRON_INTERNAL_SECRET` (`openssl rand -hex 24`).
-2. Schedule `POST https://<app>/api/cron/ingest` with `Authorization: Bearer <secret>`, from Supabase Cron (`pg_net`) or Vercel Cron.
-3. Without the live worker, this endpoint only dry-runs in demo mode and reports `awaiting_configuration` in live mode. See [discovery-operations.md](discovery-operations.md).
+1. Set `DATABASE_URL` (server-only; Supabase → Project Settings → Database → connection string), `ENABLE_LIVE_INGESTION=true` and `CRON_INTERNAL_SECRET` (`openssl rand -hex 24`).
+2. Add shops, sources and their permissions (SQL in [discovery-operations.md](discovery-operations.md#adding-a-source)).
+3. Schedule an hourly `POST https://<app>/api/cron/ingest` with `Authorization: Bearer <secret>`, from Supabase Cron (`pg_net`) or Vercel Cron. Alternatively, run `npm run ingest:live` from a scheduled container if runs need more than 60 seconds.
+4. Check the first runs in the `ingestion_runs`, `review_queue` and `weekly_crates` tables before setting `CR4TES_MODE=live`. The `/admin` screens show demo data only; they do not read live tables yet.
 
 ## Spotify and Meta
 

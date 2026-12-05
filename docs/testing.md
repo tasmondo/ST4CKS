@@ -3,6 +3,7 @@
 | Suite | Command | Scope |
 | --- | --- | --- |
 | Unit + integration | `npm test` | Vitest + React Testing Library (jsdom). Pipeline benchmark, scoring, weeks/DST, matching, PKCE/tokens/export, collections, security, components |
+| Live worker on Postgres | `CR4TES_TEST_DATABASE_URL=postgres://… npm run test:db` | `tests/integration/live-worker.pg.test.ts` runs the worker against a fresh database built from the real migrations, with the fictional demo shops and sources loaded as live rows and the fixture fetcher standing in for HTTP. It creates and drops databases, so use a disposable server only. Skipped in `npm test` when the variable is unset. |
 | SQL / RLS | `npm run test:sql` | The real `supabase/migrations/*.sql` applied to a throwaway Postgres (with `tests/sql/supabase-shim.sql` standing in for Supabase's `auth` schema and roles), then `tests/sql/rls.test.sql` |
 | End-to-end | `npm run build && npm run test:e2e` | Playwright on Chromium (SwiftShader WebGL) against `next start` on port 3100, with axe-core. Screenshots go to `test-results/journey/` |
 | Static | `npm run lint && npm run typecheck` | ESLint (0 errors) and `tsc --noEmit` |
@@ -15,7 +16,14 @@ PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres npm run test:sql
 
 ## Latest results (2026-12-05, this environment)
 
-- Vitest: **121 / 121 passed** in 11 files.
+- Vitest (`npm test`): **136 passed, 7 skipped** in 13 files. The 7 skipped are the Postgres worker tests, which need a database URL.
+- Live worker on Postgres (`npm run test:db`, PostgreSQL 16): **7 / 7 passed**.
+  - The worker ran week by week through W47–W49 and published each closed week exactly once.
+  - The published crates match the demo pipeline's crates release for release.
+  - A failing source was isolated, and a re-run left every row count unchanged.
+  - Validators, health and run history were recorded.
+  - Anonymous users read published data through RLS.
+  - The job queue enforced one job per slot, and the run lock admitted one worker at a time.
 - Playwright: **7 / 7 passed** (full journey, mobile, reduced motion, no-WebGL fallback, record removal, axe, security).
 - SQL/RLS: **11 / 11 checks passed** on PostgreSQL 16.
 - Lint: 0 errors (15 warnings). Typecheck: clean.
@@ -24,7 +32,7 @@ PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres npm run test:sql
 
 ### Discovery (§114): `tests/integration/pipeline.test.ts`, `tests/unit/week.test.ts`, `tests/unit/discovery-rules.test.ts`
 
-DISC-01 to DISC-12 are all tagged and passing.
+DISC-01 to DISC-12 are all tagged and passing. The live worker test also exercises DISC-02, DISC-10 and DISC-11 against real Postgres.
 - Precision **98.8%** (DISC-03, ≥ 90%), recall **94.0%** (DISC-04, ≥ 85%), dedup precision **100%** (DISC-05, ≥ 95%), measured against the independently labelled demo truth.
 - DISC-09 asserts the 167-hour (March) and 169-hour (October) Europe/London weeks.
 
@@ -79,6 +87,7 @@ SP-01 to SP-10 are tagged and passing **against simulated Spotify responses**. T
 
 ## Known gaps
 
-- `SupabaseCatalogRepository` (the app-side PostgREST queries) hasn't run against a live Supabase project. The schema and policies are tested; the TypeScript queries are not.
+- `SupabaseCatalogRepository` (the app-side PostgREST queries) hasn't run against a live Supabase project. The schema, policies and worker writes are tested; the TypeScript read queries are not.
+- The live worker hasn't run against real shop sources. One CLI run used the real HTTP path, where an off-allowlist host was refused and a `.invalid` host failed DNS.
 - Cross-browser e2e runs on Chromium only.
 - Only axe's serious and critical violations fail the build. A full manual WCAG 2.2 audit with a screen reader hasn't been done.

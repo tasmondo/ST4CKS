@@ -101,7 +101,7 @@ async function main() {
     })),
     crates: pipeline.weeks.map((w) => w.crate),
     scores: pipeline.weeks.flatMap((w) => w.scores),
-    classifications: pipeline.weeks.flatMap((w) => w.classifications.map((c) => ({ ...c, weekId: w.week.id, label: CLASSIFICATION_LABEL[c.classification] }))),
+    classifications: pipeline.weeks.flatMap((w) => w.classifications.map(({ confidence: _confidence, ...c }) => ({ ...c, weekId: w.week.id, label: CLASSIFICATION_LABEL[c.classification] }))),
     playlistCandidates: pipeline.weeks.flatMap((w) => w.playlist),
     artists: [...cat.artists.values()],
     labels: [...cat.labels.values()],

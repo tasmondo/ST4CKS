@@ -37,7 +37,10 @@ RLS is enabled on **every** table. These boundaries are verified by `npm run tes
 
 ## Ingestion
 
-- `safeFetch` (for the live fetcher, not yet wired in) enforces:
+- **`DATABASE_URL` is a privileged, server-only connection** that bypasses RLS. Only the worker uses it (`lib/database/ingestion-store.ts`, via `lib/ingestion/live-run.ts`, which imports `server-only`). It never handles user input: the cron route accepts only a validated `{"force": boolean}` body behind the bearer secret.
+- Meta access tokens are sent as an `Authorization` header and never stored in source URLs. Run errors are passed through `redactSecrets` before they are stored or returned.
+
+- Every live request goes through `safeFetch` (via `createLiveFetcher`), which enforces:
   - HTTP(S) only, with a host allowlist per source;
   - rejection of private, loopback and link-local addresses after DNS resolution;
   - manual redirect handling with re-validation, at most 3 hops;

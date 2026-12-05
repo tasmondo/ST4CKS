@@ -15,6 +15,10 @@ export interface IngestionRunRecord {
   itemCount: number;
   error: string | null;
   retryable: boolean;
+  /** Conditional-request validators returned by the source (live runs persist these). */
+  etag?: string | null;
+  lastModified?: string | null;
+  retryAfterSeconds?: number;
 }
 
 export interface IngestionOutcome {
@@ -24,7 +28,16 @@ export interface IngestionOutcome {
 
 export async function ingestSources(
   sources: DiscoverySource[],
-  opts: { fetcher: Fetcher; now: Date; snapshot: string; endpointFor?: (s: DiscoverySource) => string },
+  opts: {
+    fetcher?: Fetcher;
+    /** Per-source fetcher (live: SSRF-guarded fetch bound to the source's allowlist). Takes precedence over `fetcher`. */
+    fetcherFor?: (s: DiscoverySource) => Fetcher;
+    now: Date;
+    snapshot: string;
+    endpointFor?: (s: DiscoverySource) => string;
+    /** Stored validators for conditional GET (ETag / Last-Modified). */
+    contextFor?: (s: DiscoverySource) => { etag?: string | null; lastModified?: string | null };
+  },
 ): Promise<IngestionOutcome> {
   const items: NormalisedSourceItem[] = [];
   const runs: IngestionRunRecord[] = [];
@@ -55,8 +68,13 @@ export async function ingestSources(
     }
     try {
       const endpoint = opts.endpointFor ? opts.endpointFor(source) : source.endpoint;
-      const result = await adapter.retrieve({ ...source, endpoint }, { fetcher: opts.fetcher, now: opts.now });
+      const fetcher = opts.fetcherFor ? opts.fetcherFor(source) : opts.fetcher;
+      if (!fetcher) throw new Error("No fetcher configured");
+      const result = await adapter.retrieve({ ...source, endpoint }, { fetcher, now: opts.now, ...opts.contextFor?.(source) });
       run.status = result.status;
+      run.etag = result.etag ?? null;
+      run.lastModified = result.lastModified ?? null;
+      if (result.retryAfterSeconds) run.retryAfterSeconds = result.retryAfterSeconds;
       run.itemCount = result.items.length;
       run.error = result.error ? redactSecrets(result.error) : null;
       run.retryable = !!result.retryable;

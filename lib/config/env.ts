@@ -23,6 +23,10 @@ export const serverConfig = {
   get supabaseKey() {
     return process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || null;
   },
+  /** Direct Postgres connection for the ingestion worker (bypasses RLS; server-only). */
+  get databaseUrl() {
+    return process.env.DATABASE_URL || null;
+  },
   get serviceRoleKey() {
     return process.env.SUPABASE_SERVICE_ROLE_KEY || null;
   },
@@ -105,8 +109,12 @@ export function getIntegrationStatus(): { mode: AppMode; integrations: Integrati
     {
       key: "ingestion",
       name: "Live record shop ingestion",
-      state: !flags.liveIngestion ? "disabled_flag" : supa ? "awaiting_approval" : "awaiting_configuration",
-      detail: flags.liveIngestion ? "Enabled; runs only for sources with recorded permission." : "ENABLE_LIVE_INGESTION=false. Adapters are fixture-tested.",
+      state: !flags.liveIngestion ? "disabled_flag" : serverConfig.databaseUrl ? "awaiting_approval" : "awaiting_configuration",
+      detail: !flags.liveIngestion
+        ? "ENABLE_LIVE_INGESTION=false. The worker is tested against Postgres with fixture sources."
+        : serverConfig.databaseUrl
+          ? "Worker configured; retrieves only enabled sources with recorded permission. Not yet verified against real shop sources."
+          : "DATABASE_URL is not set.",
     },
     {
       key: "instagram",
