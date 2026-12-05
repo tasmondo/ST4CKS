@@ -27,6 +27,7 @@ export function SaveReleaseButton({ release }: { release: ReleaseView }) {
   const mutate = useCollection((s) => s.mutate);
   const st = releaseStatus(data, release.id, release.tracks.length);
   const whole = !!data.releases[release.id];
+  const saving = useCollection((s) => s.pendingWrites > 0);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button
@@ -39,7 +40,8 @@ export function SaveReleaseButton({ release }: { release: ReleaseView }) {
         <Icon name={whole ? "check" : "plus"} className="h-4 w-4" />
         {whole ? "Release saved" : "Save release"}
       </button>
-      <span className="text-sm text-ink-muted" aria-live="polite" data-testid="release-save-status">
+      <span className="text-sm text-ink-muted" aria-live="polite" data-testid="release-save-status" data-saving={saving ? "true" : "false"}>
+        {saving ? "Saving… " : ""}
         {st.state === "partial" ? `${st.saved} of ${st.total} tracks saved` : st.state === "complete" ? (whole ? `All ${st.total} tracks saved` : `All ${st.total} tracks saved individually`) : "Not in your collection"}
       </span>
     </div>

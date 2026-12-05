@@ -105,7 +105,7 @@ export function CrateCss({ releases, activeIndex, motion, onSelect, onActivate }
                 else sleeveRefs.current.delete(i);
               }}
               className="sleeve"
-              style={{ width: S, height: S, left: -S / 2, top: -S, transformStyle: "preserve-3d" }}
+              style={{ width: S, height: S, left: -S / 2, top: -S, transformStyle: "preserve-3d", pointerEvents: i === activeIndex ? "auto" : "none" }}
               onClick={(e) => {
                 e.stopPropagation();
                 if (motion.isDragging()) return;
@@ -117,10 +117,10 @@ export function CrateCss({ releases, activeIndex, motion, onSelect, onActivate }
               aria-hidden="true"
             >
               <SleeveFace release={r} lod={lod} />
-              <div className="sleeve-face" style={{ transform: "rotateY(180deg)", backfaceVisibility: "hidden", background: r.artwork.back && lod ? `center/cover url(${r.artwork.back})` : "linear-gradient(180deg,#e9e5da,#d4cfc2)" }}>
+              <div className="sleeve-face pointer-events-none" style={{ transform: "rotateY(180deg)", backfaceVisibility: "hidden", background: r.artwork.back && lod ? `center/cover url(${r.artwork.back})` : "linear-gradient(180deg,#e9e5da,#d4cfc2)" }}>
                 {!r.artwork.back && <SleeveBackPrint release={r} />}
               </div>
-              <div className="sleeve-edge" style={{ background: r.artwork.dominant ? `linear-gradient(90deg, ${r.artwork.dominant}, #ece8de 50%, ${r.artwork.dominant})` : undefined }} />
+              <div className="sleeve-edge pointer-events-none" style={{ background: r.artwork.dominant ? `linear-gradient(90deg, ${r.artwork.dominant}, #ece8de 50%, ${r.artwork.dominant})` : undefined }} />
               <div
                 ref={(el) => {
                   if (el) shadeRefs.current.set(i, el);

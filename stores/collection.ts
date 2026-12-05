@@ -14,6 +14,8 @@ interface CollectionStore {
   error: string | null;
   /** Set when a server-backed collection is active. */
   syncTarget: "device" | "account";
+  /** Writes not yet committed to IndexedDB (UI shows "Saving…" until 0). */
+  pendingWrites: number;
   hydrate: () => Promise<void>;
   mutate: (m: Mutation) => Promise<void>;
   clearAll: () => Promise<void>;
@@ -46,39 +48,50 @@ export async function persistDiff(prev: CollectionData, next: CollectionData) {
   });
 }
 
+let hydration: Promise<void> | null = null;
+
 export const useCollection = create<CollectionStore>()((set, get) => ({
   data: emptyCollection(),
   hydrated: false,
   error: null,
   syncTarget: "device",
-  hydrate: async () => {
-    if (get().hydrated) return;
-    try {
-      const db = getDB();
-      const [tracks, releases] = await Promise.all([db.trackSaves.toArray(), db.releaseSaves.toArray()]);
-      set({
-        data: { tracks: Object.fromEntries(tracks.map((t) => [t.key, t])), releases: Object.fromEntries(releases.map((r) => [r.releaseId, r])) },
-        hydrated: true,
-        error: null,
-      });
-    } catch {
-      set({ hydrated: true, error: "Your collection could not be loaded from this device's storage. Saving may not persist (private browsing can block storage)." });
-    }
+  pendingWrites: 0,
+  hydrate: () => {
+    if (get().hydrated) return Promise.resolve();
+    // Single-flight: concurrent callers share one load, so a late read can never
+    // overwrite changes made after the first load completed.
+    hydration ??= (async () => {
+      try {
+        const db = getDB();
+        const [tracks, releases] = await Promise.all([db.trackSaves.toArray(), db.releaseSaves.toArray()]);
+        set({
+          data: { tracks: Object.fromEntries(tracks.map((t) => [t.key, t])), releases: Object.fromEntries(releases.map((r) => [r.releaseId, r])) },
+          hydrated: true,
+          error: null,
+        });
+      } catch {
+        set({ hydrated: true, error: "Your collection could not be loaded from this device's storage. Saving may not persist (private browsing can block storage)." });
+      } finally {
+        hydration = null;
+      }
+    })();
+    return hydration;
   },
   mutate: async (m) => {
+    await get().hydrate(); // never apply a change on top of a not-yet-loaded collection
     const prev = get().data;
     const next = applyMutation(prev, m);
-    set({ data: next });
+    set((st) => ({ data: next, pendingWrites: st.pendingWrites + 1 }));
     try {
       await persistDiff(prev, next);
       if (get().syncTarget === "account") {
         const payload = m.kind === "save_track" ? { releaseId: m.release.id, recordingId: m.track.recordingId, releaseTrackId: m.track.id } : m.kind === "save_release" ? { releaseId: m.release.id } : m;
         await getDB().outbox.add({ opKey: opKey(m), kind: m.kind, payload, createdAt: new Date().toISOString(), attempts: 0 });
       }
-      set({ error: null });
+      set((st) => ({ error: null, pendingWrites: st.pendingWrites - 1 }));
     } catch {
       // Roll back the optimistic change so the UI never claims a save that failed.
-      set({ data: prev, error: "That change could not be saved on this device. Please try again." });
+      set((st) => ({ data: prev, pendingWrites: st.pendingWrites - 1, error: "That change could not be saved on this device. Please try again." }));
     }
   },
   clearAll: async () => {

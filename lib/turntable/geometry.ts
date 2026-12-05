@@ -125,7 +125,8 @@ export function stepMotor(s: MotorState, targetVelocity: number, dt: number, opt
   const tau = targetVelocity >= s.velocity ? (opts.spinUpTau ?? 0.18) : (opts.brakeTau ?? 0.22);
   const k = 1 - Math.exp(-Math.max(0, dt) / tau);
   let v = s.velocity + (targetVelocity - s.velocity) * k;
-  if (Math.abs(v - targetVelocity) < 0.01) v = targetVelocity;
+  // Snap once imperceptibly close (braking to a stop: < 0.5°/s, i.e. under 0.1 RPM).
+  if (Math.abs(v - targetVelocity) < (targetVelocity === 0 ? 0.5 : 0.01)) v = targetVelocity;
   // Trapezoidal integration
   const angle = s.angle + ((s.velocity + v) / 2) * dt;
   return { angle, velocity: v };

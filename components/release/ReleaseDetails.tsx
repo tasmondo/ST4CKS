@@ -74,9 +74,9 @@ function TrackRow({ release, track }: { release: ReleaseView; track: TrackView }
           <Icon name={active && isPlaying ? "pause" : "play"} filled className="h-4 w-4" />
         </button>
       ) : (
-        <button type="button" className="btn btn-sm px-2 text-xs" onClick={() => loadTrack(release, track)} aria-label={`Load ${track.title} (no audio available)`} title="No demonstration audio for this track" data-testid={`load-${track.position}`}>
-          Cue
-        </button>
+        <span className="tag w-11 text-center text-[10px] leading-tight text-alloy" title="No demonstration audio exists for this track" data-testid={`no-audio-${track.position}`}>
+          No audio
+        </span>
       )}
       <SaveTrackButton release={release} track={track} size="xs" />
     </li>

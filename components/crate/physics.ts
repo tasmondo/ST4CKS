@@ -23,7 +23,8 @@ export interface SleevePose {
   focus: number;
 }
 
-export const FLIPPED_TILT = -58;
+/** Flipped records rest against the crate's front wall (≈ −42° from vertical), not lying flat. */
+export const FLIPPED_TILT = -42;
 export const ACTIVE_TILT = 9;
 export const BACK_TILT = 15;
 
@@ -45,7 +46,7 @@ export function sleevePose(i: number, pos: number): SleevePose {
   if (d <= 0) {
     const t = smoothstep(-1, 0, d);
     // Flipped records stack slightly more upright the further forward they are (resting on each other).
-    const stack = Math.max(0, -d - 1) * 0.55;
+    const stack = Math.min(12, Math.max(0, -d - 1) * 0.9);
     tilt = FLIPPED_TILT + stack + (ACTIVE_TILT - FLIPPED_TILT - stack) * t;
   } else {
     const t = smoothstep(0, 1, d);

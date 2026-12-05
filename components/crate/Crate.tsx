@@ -131,7 +131,7 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
         {renderer === "webgl" && <Crate3D {...rendererProps} onFailure={() => setWebglFailed(true)} />}
         {renderer === "css" && <CrateCss {...rendererProps} />}
         {/* Semantic alternative: every release is reachable without the canvas */}
-        <ul className="sr-only">
+        <ul className="sr-only" role="presentation">
           {releases.map((r, i) => (
             <li key={r.id} id={`${listId}-${i}`} role="option" aria-selected={i === activeIndex} aria-posinset={i + 1} aria-setsize={releases.length}>
               {r.artists.join(" & ")} – {r.title}
@@ -145,10 +145,10 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-sm" onClick={() => setIndex(activeIndex - 1)} disabled={activeIndex <= 0} aria-label="Previous record" data-testid="crate-prev">
-          <span aria-hidden="true">↑</span> Prev
+        <button type="button" className="btn btn-sm" onClick={() => setIndex(activeIndex - 1)} disabled={activeIndex <= 0} data-testid="crate-prev">
+          <span aria-hidden="true">↑</span> Previous
         </button>
-        <button type="button" className="btn btn-sm" onClick={() => setIndex(activeIndex + 1)} disabled={activeIndex >= releases.length - 1} aria-label="Next record" data-testid="crate-next">
+        <button type="button" className="btn btn-sm" onClick={() => setIndex(activeIndex + 1)} disabled={activeIndex >= releases.length - 1} data-testid="crate-next">
           Next <span aria-hidden="true">↓</span>
         </button>
         <button type="button" className="btn btn-sm btn-amber" onClick={() => inspect(activeIndex)} data-testid="crate-inspect">

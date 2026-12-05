@@ -141,7 +141,7 @@ describe("catalogue deduplication", () => {
   });
   it("never merges different versions of a recording", () => {
     const c = new CatalogueBuilder("demo");
-    c.upsert(ex({ title: "Remixes", catalogueNumber: "RX1", tracks: [{ position: "A1", title: "Ribbon", version: null, artists: null, durationMs: 300000, isrc: null }, { position: "B1", title: "Ribbon", version: "Dub", artists: null, durationMs: 300000, isrc: null }] }), "s1");
+    c.upsert(ex({ title: "Remixes", catalogueNumber: "RX1", tracks: [{ position: "A1", side: "A", title: "Ribbon", version: null, artists: null, durationMs: 300000, isrc: null }, { position: "B1", side: "B", title: "Ribbon", version: "Dub", artists: null, durationMs: 300000, isrc: null }] }), "s1");
     const recs = [...c.recordings.values()];
     expect(recs).toHaveLength(2);
     expect(new Set(recs.map((r) => normaliseVersion(r.version)))).toEqual(new Set(["", "dub"]));
