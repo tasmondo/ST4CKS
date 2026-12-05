@@ -19,10 +19,17 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const tokens = await readSpotifyTokens();
   if (!tokens) return NextResponse.json({ error: "Connect Spotify first." }, { status: 401 });
-  const crate = await getCatalogRepository().getCrate(parsed.data.weekId);
+  const repo = getCatalogRepository();
+  const crate = await repo.getCrate(parsed.data.weekId);
   if (!crate) return NextResponse.json({ error: "Unknown week." }, { status: 404 });
   const client = new SpotifyClient({ clientId: serverConfig.spotify.clientId!, clientSecret: serverConfig.spotify.clientSecret, tokens, onTokens: storeSpotifyTokens });
-  const candidates = crate.releases.flatMap((r) => r.tracks.slice(0, 2).map((t) => ({ recordingId: t.recordingId, local: { title: t.title, version: t.version, artists: t.artists, durationMs: t.durationMs, isrc: t.isrc, releaseTitle: r.title } })));
+  // Export exactly the pipeline's ranked playlist candidates (caps already applied).
+  const releases = new Map(crate.releases.map((r) => [r.id, r]));
+  const candidates = (await repo.getPlaylistCandidates(parsed.data.weekId)).flatMap((p) => {
+    const r = releases.get(p.releaseId);
+    const t = r?.tracks.find((x) => x.recordingId === p.recordingId);
+    return r && t ? [{ recordingId: t.recordingId, local: { title: t.title, version: t.version, artists: t.artists, durationMs: t.durationMs, isrc: t.isrc, releaseTitle: r.title } }] : [];
+  });
   try {
     const report = await exportPlaylist({
       name: playlistName(crate.week.label),

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- untyped XML / JSON-LD / Graph API payloads are narrowed field by field below. */
 /**
  * Source adapters (spec §22–23). Every adapter exposes the same contract:
  * configuration validation, permission verification, retrieval (incremental,

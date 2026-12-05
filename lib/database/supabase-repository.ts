@@ -13,6 +13,7 @@ import { formatWeekRange } from "@/features/discovery/week";
 import type { ArchiveEntry, CrateView, ReleaseView, ShopRef, WeekView } from "@/types/view";
 import { RepositoryUnavailableError, type CatalogRepository } from "./repository";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- rows from PostgREST joins are untyped until generated DB types exist
 type Row = Record<string, any>;
 
 function client(): SupabaseClient {
@@ -139,6 +140,14 @@ export class SupabaseCatalogRepository implements CatalogRepository {
       playlistCandidateCount: pc.count ?? 0,
       origin: "live",
     };
+  }
+
+  async getPlaylistCandidates(weekKey: string) {
+    const sb = client();
+    const weeks = must(await sb.from("discovery_weeks").select("id").eq("week_key", weekKey).limit(1)) as Row[];
+    if (!weeks[0]) return [];
+    const rows = must(await sb.from("weekly_playlist_candidates").select("recording_id, release_id, rank").eq("discovery_week_id", weeks[0].id).order("rank")) as Row[];
+    return rows.map((r) => ({ recordingId: r.recording_id as string, releaseId: r.release_id as string, rank: r.rank as number }));
   }
 
   async getRelease(id: string): Promise<ReleaseView | null> {

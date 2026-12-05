@@ -7,6 +7,8 @@ export interface CatalogRepository {
   getCurrentCrate(): Promise<CrateView | null>;
   getCrate(weekId: string): Promise<CrateView | null>;
   getRelease(id: string): Promise<ReleaseView | null>;
+  /** Ranked weekly playlist candidates (30–60 tracks, ≤2 per release, ≤3 per artist), in playlist order. */
+  getPlaylistCandidates(weekId: string): Promise<Array<{ recordingId: string; releaseId: string; rank: number }>>;
   listShops(): Promise<Array<ShopRef & { specialisms: string[]; independence: string; blurb?: string }>>;
 }
 

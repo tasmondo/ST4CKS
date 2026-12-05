@@ -154,6 +154,13 @@ export class DemoCatalogRepository implements CatalogRepository {
     };
   }
 
+  async getPlaylistCandidates(weekId: string) {
+    return this.c.playlistCandidates
+      .filter((p) => p.weekId === weekId)
+      .sort((a, b) => a.rank - b.rank)
+      .map((p) => ({ recordingId: p.recordingId, releaseId: p.releaseId, rank: p.rank }));
+  }
+
   async getRelease(id: string): Promise<ReleaseView | null> {
     return toReleaseView(this.c, id);
   }
