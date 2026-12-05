@@ -23,7 +23,7 @@ npm run build && npm start
 
 | Mode | How to enable | What it does |
 | --- | --- | --- |
-| **Demo** (default) | nothing to configure | Demo shops, the 3-week archive (2026-W47 to W49) and 12 playable original tracks. Collections stay in the browser (IndexedDB). |
+| **Demo** (default) | nothing to configure | Demo shops, the 3-week archive (2026-W47 to W49) and 12 playable original tracks. Collections stay in the browser (IndexedDB). Accounts, the music-service export and admin actions are **simulated** in the browser and labelled "Simulated". Start at `/demo` for a guided tour. See [docs/demo.md](docs/demo.md). |
 | **Live Discovery** | `CR4TES_MODE=live`, Supabase keys, `DATABASE_URL`, `ENABLE_LIVE_INGESTION=true`, `CRON_INTERNAL_SECRET`, plus permitted source rows | The live ingestion worker retrieves enabled, permitted sources through the SSRF-guarded fetcher. Supported sources: RSS/Atom, JSON-LD pages, newsletters, CSV and product feeds, and Instagram only through the official Graph API (with `ENABLE_META_INGESTION` and Meta credentials). The worker stores posts, runs the pipeline, writes the catalogue, scores and review items to Postgres, and publishes each closed week's crate after Monday 09:00 London time. Run it from `/api/cron/ingest` or `npm run ingest:live`. **Tested against Postgres with fixture sources; not yet run against real shop sources.** See [docs/discovery-operations.md](docs/discovery-operations.md). |
 | **Connected Playback** | Spotify app credentials, `TOKEN_ENCRYPTION_KEY`, `ENABLE_SPOTIFY_MATCHING` / `ENABLE_SPOTIFY_EXPORT` | Matches tracks to Spotify and exports "CR4TES — Weekly Digs — [range]" playlists to your account. Spotify never drives the turntable (`ENABLE_SPOTIFY_TURNTABLE_SYNC` stays `false`). |
 
@@ -45,7 +45,7 @@ Every setting is listed in [`.env.example`](.env.example). Copy it to `.env.loca
   - Audio comes only from the HTML media element playing demo or permitted preview files.
 - **Collections:** save tracks or releases with partial status ("2 of 4 tracks saved"); search, filter and sort; CSV and JSON export (CSV is safe against formula injection). Works offline, with an outbox that syncs to your account when you're signed in.
 - **Playlist candidates:** 30–60 tracks per week, at most 2 per release and 3 per artist.
-- **Admin** (`/admin`): sources, ingestion runs, review queue, duplicate inspection, matching evaluation, publishing and health. Read-only in Demo mode.
+- **Admin** (`/admin`): sources, ingestion runs, review queue, duplicate inspection, matching evaluation, publishing and health. In Demo mode, actions are simulated and stored only in the browser.
 - **PWA:** installable, with an offline app shell; demo audio is cached after first play.
 - **Accessibility:** WCAG 2.2 AA target, full keyboard control, reduced-motion mode, visible focus. axe-core is run in e2e.
 
@@ -66,6 +66,7 @@ Every setting is listed in [`.env.example`](.env.example). Copy it to `.env.loca
 
 ## Documentation
 
+- [docs/demo.md](docs/demo.md): demo mode, the simulated services and how they are labelled
 - [docs/architecture.md](docs/architecture.md): layers, data flow, rendering
 - [docs/discovery-operations.md](docs/discovery-operations.md): sources, scoring, weeks, jobs, review
 - [docs/spotify.md](docs/spotify.md): OAuth, matching, export, compliance boundaries

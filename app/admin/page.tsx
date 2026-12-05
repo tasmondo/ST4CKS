@@ -3,13 +3,14 @@ import path from "node:path";
 import { getAdminAccess } from "@/lib/auth/admin";
 import { loadDemoCatalog } from "@/lib/database/demo-catalog";
 import { runDemoIngestion } from "@/features/ingestion/demo-run";
-import { getIntegrationStatus } from "@/lib/config/env";
 import { IntegrationList } from "@/components/ui/IntegrationList";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { matchRecording, MATCHING_MODEL_VERSION } from "@/features/matching/confidence";
 import matchingCases from "@/fixtures/matching/cases.json";
 import { SOURCE_LABEL } from "@/lib/format";
 import { SCORING_VERSION, PUBLICATION_THRESHOLD } from "@/features/ranking/score";
+import { getIntegrationStatus, getSimulation } from "@/lib/config/env";
+import { SimIngestPanel, SimPublishPanel, SimReviewStatus, SimReviewSummary, SimSourceEnabled } from "@/components/simulation/SimAdmin";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin" };
@@ -50,6 +51,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const c = loadDemoCatalog();
   const shopName = new Map(c.shops.map((s) => [s.id, s.name]));
   const relTitle = new Map(c.releases.map((r) => [r.id, r.title]));
+  const sim = access.kind === "demo" && getSimulation().admin;
 
   return (
     <div className="flex flex-col gap-5">
@@ -57,7 +59,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <h1 className="text-3xl font-semibold tracking-tight">Discovery operations</h1>
         {access.kind === "demo" && (
           <p className="mt-2 rounded-md border border-[#4a3a2e] bg-[#1e1814] px-3 py-2 text-xs text-[#e6c9b4]" role="note">
-            Demo admin (read-only): no authentication is configured, so these screens show the demonstration pipeline&rsquo;s real outputs over fictional sources. Approvals and publishing actions require live mode with an admin account.
+            Demo admin: these screens show the demonstration pipeline&rsquo;s real outputs over fictional sources. {sim ? "Actions marked Simulated are stored only in this browser and change nothing on the server; real approvals and publishing require live mode with an admin account." : "Approvals and publishing actions require live mode with an admin account."}
           </p>
         )}
       </div>
@@ -94,7 +96,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <Pill tone={s.permissionStatus === "permitted" ? "ok" : s.permissionStatus === "permitted_with_conditions" ? "warn" : "bad"}>{s.permissionStatus}</Pill>
                     <div className="mt-1 max-w-[220px] text-xs text-alloy">{s.permissionBasis}</div>
                   </Td>
-                  <Td>{s.enabled ? "Yes" : <Pill tone="muted">Disabled</Pill>}</Td>
+                  <Td>{sim ? <SimSourceEnabled id={s.id} enabled={s.enabled} /> : s.enabled ? "Yes" : <Pill tone="muted">Disabled</Pill>}</Td>
                   <Td>
                     <Pill tone={s.lastRunStatus === "ok" ? "ok" : s.lastRunStatus ? "bad" : "muted"}>{s.lastRunStatus ?? s.operationalStatus}</Pill>
                   </Td>
@@ -105,6 +107,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </tbody>
           </table>
         )}
+        {tab === "runs" && sim && <SimIngestPanel />}
         {tab === "runs" && (
           <table className="w-full min-w-[720px]">
             <thead>
@@ -131,6 +134,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </tbody>
           </table>
         )}
+        {tab === "review" && sim && <SimReviewSummary total={c.review.length} />}
         {tab === "review" && (
           <table className="w-full min-w-[720px]">
             <thead>
@@ -147,9 +151,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <Td>{r.kind}</Td>
                   <Td>{r.releaseId ? <Link className="underline" href={`/release/${r.releaseId}`}>{relTitle.get(r.releaseId)}</Link> : "—"}</Td>
                   <Td className="text-ink-muted">{r.reason}</Td>
-                  <Td>
-                    <Pill tone="warn">{r.status}</Pill>
-                  </Td>
+                  <Td>{sim ? <SimReviewStatus id={r.id} status={r.status} /> : <Pill tone="warn">{r.status}</Pill>}</Td>
                 </tr>
               ))}
             </tbody>
@@ -197,7 +199,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </table>
           </>
         )}
-        {tab === "publishing" && <Publishing weekParam={sp.week} />}
+        {tab === "publishing" && <Publishing weekParam={sp.week} simulated={!!sim} />}
         {tab === "health" && (
           <div className="grid gap-6 lg:grid-cols-2">
             <section>
@@ -271,15 +273,17 @@ async function Duplicates() {
   );
 }
 
-function Publishing({ weekParam }: { weekParam?: string }) {
+function Publishing({ weekParam, simulated }: { weekParam?: string; simulated: boolean }) {
   const c = loadDemoCatalog();
   const weekId = c.weeks.some((w) => w.id === weekParam) ? weekParam! : c.weeks[c.weeks.length - 1]!.id;
   const rel = new Map(c.releases.map((r) => [r.id, r]));
   const artist = new Map(c.artists.map((a) => [a.id, a.displayName]));
   const scores = c.scores.filter((s) => s.weekId === weekId).sort((a, b) => b.total - a.total);
   const playlist = c.playlistCandidates.filter((p) => p.weekId === weekId);
+  const crate = c.crates.find((x) => x.weekId === weekId);
   return (
     <>
+      {simulated && crate && <SimPublishPanel weekId={weekId} releaseCount={crate.items.length} />}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {c.weeks.map((w) => (
           <Link key={w.id} href={`/admin?tab=publishing&week=${w.id}`} aria-current={w.id === weekId ? "true" : undefined} className="btn btn-sm aria-[current=true]:border-amber">

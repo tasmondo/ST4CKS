@@ -5,7 +5,8 @@ import { AppHeader } from "@/components/shell/AppHeader";
 import { MobileNav } from "@/components/shell/MobileNav";
 import { MiniPlayer } from "@/components/shell/MiniPlayer";
 import { OfflineIndicator } from "@/components/shell/OfflineIndicator";
-import { getMode } from "@/lib/config/env";
+import { getMode, getSimulation } from "@/lib/config/env";
+import { SimulationBridge } from "@/components/simulation/SimulationBridge";
 
 export const metadata: Metadata = {
   title: { default: "CR4TES — Weekly Digs", template: "%s · CR4TES" },
@@ -26,6 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const mode = getMode();
+  const sim = getSimulation();
   return (
     <html lang="en-GB">
       <body className="min-h-dvh">
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Providers>
+          <SimulationBridge enabled={sim.enabled} account={sim.account} />
           <AppHeader mode={mode} />
           <OfflineIndicator />
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-4 outline-none md:px-6 md:pb-12">

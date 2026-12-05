@@ -23,13 +23,20 @@ export function AppHeader({ mode }: { mode: "demo" | "live" }) {
         <Link href="/" className="text-sleeve" aria-label="CR4TES home">
           <Logo />
         </Link>
-        <span
-          className={`tag rounded border px-1.5 py-0.5 ${mode === "demo" ? "border-amber/60 text-amber" : "border-status/60 text-status"}`}
-          title={mode === "demo" ? "Demonstration mode: fictional shops, releases and original audio" : "Live discovery mode"}
-          data-testid="mode-badge"
-        >
-          {mode === "demo" ? "Demo data" : "Live"}
-        </span>
+        {mode === "demo" ? (
+          <Link
+            href="/demo"
+            className="tag rounded border border-amber/60 px-1.5 py-0.5 text-amber hover:bg-amber/10"
+            title="Demonstration mode: fictional shops, releases and original audio. Open the demo guide."
+            data-testid="mode-badge"
+          >
+            Demo data
+          </Link>
+        ) : (
+          <span className="tag rounded border border-status/60 px-1.5 py-0.5 text-status" title="Live discovery mode" data-testid="mode-badge">
+            Live
+          </span>
+        )}
         <nav aria-label="Primary" className="ml-auto hidden md:block">
           <ul className="flex items-center gap-1">
             {NAV.map((n) => (

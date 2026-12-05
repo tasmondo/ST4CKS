@@ -12,8 +12,12 @@ interface CollectionStore {
   data: CollectionData;
   hydrated: boolean;
   error: string | null;
-  /** Set when a server-backed collection is active. */
-  syncTarget: "device" | "account";
+  /**
+   * "account": a server-backed collection is active. "simulated": demo mode's
+   * simulated account; ops are queued and replayed to a browser-only sink.
+   */
+  syncTarget: "device" | "account" | "simulated";
+  setSyncTarget: (t: "device" | "account" | "simulated") => void;
   /** Writes not yet committed to IndexedDB (UI shows "Saving…" until 0). */
   pendingWrites: number;
   hydrate: () => Promise<void>;
@@ -56,6 +60,7 @@ export const useCollection = create<CollectionStore>()((set, get) => ({
   error: null,
   syncTarget: "device",
   pendingWrites: 0,
+  setSyncTarget: (t) => set({ syncTarget: t }),
   hydrate: () => {
     if (get().hydrated) return Promise.resolve();
     // Single-flight: concurrent callers share one load, so a late read can never
@@ -84,7 +89,7 @@ export const useCollection = create<CollectionStore>()((set, get) => ({
     set((st) => ({ data: next, pendingWrites: st.pendingWrites + 1 }));
     try {
       await persistDiff(prev, next);
-      if (get().syncTarget === "account") {
+      if (get().syncTarget !== "device") {
         const payload = m.kind === "save_track" ? { releaseId: m.release.id, recordingId: m.track.recordingId, releaseTrackId: m.track.id } : m.kind === "save_release" ? { releaseId: m.release.id } : m;
         await getDB().outbox.add({ opKey: opKey(m), kind: m.kind, payload, createdAt: new Date().toISOString(), attempts: 0 });
       }

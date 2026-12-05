@@ -78,13 +78,38 @@ export type IntegrationState =
   | "disabled_policy"
   | "disabled_flag"
   | "unavailable"
-  | "active_demo";
+  | "active_demo"
+  | "simulated";
 
 export interface IntegrationStatus {
   key: string;
   name: string;
   state: IntegrationState;
   detail: string;
+}
+
+/**
+ * Simulated services (demo mode only). Each simulation stands in for a real
+ * integration that is NOT configured, runs entirely in the browser, sends
+ * nothing anywhere, and is labelled "Simulated" wherever it appears. Live mode
+ * never enables any of them.
+ */
+export interface SimulationConfig {
+  enabled: boolean;
+  /** Demo account + simulated cloud sync, in place of unconfigured Supabase accounts. */
+  account: boolean;
+  /** Simulated music-service connection, matching and playlist export, in place of unconfigured Spotify. */
+  musicService: boolean;
+  /** Admin actions (review decisions, source toggles, run ingestion, publish) stored only in this browser. */
+  admin: boolean;
+}
+
+export function getSimulation(): SimulationConfig {
+  if (getMode() !== "demo") return { enabled: false, account: false, musicService: false, admin: false };
+  const supa = !!(serverConfig.supabaseUrl && serverConfig.supabaseKey);
+  const sp = serverConfig.spotify;
+  const spConfigured = !!(sp.clientId && sp.clientSecret && serverConfig.tokenEncryptionKey);
+  return { enabled: true, account: !supa, musicService: !spConfigured, admin: true };
 }
 
 export function getIntegrationStatus(): { mode: AppMode; integrations: IntegrationStatus[] } {
@@ -147,5 +172,15 @@ export function getIntegrationStatus(): { mode: AppMode; integrations: Integrati
       detail: "Disabled: compliance of animating vinyl/tonearm with Spotify audio is unconfirmed. Turntable runs only with demonstration audio.",
     },
   ];
+  const sim = getSimulation();
+  if (sim.enabled) {
+    const parts = [sim.account && "demo account and cloud sync", sim.musicService && "music-service connection, matching and playlist export", sim.admin && "admin actions"].filter(Boolean);
+    list.push({
+      key: "simulation",
+      name: "Simulated services (demo)",
+      state: "simulated",
+      detail: `Simulated in this browser: ${parts.join(", ")}. Nothing is sent to any external service; simulated results are labelled and are not real integrations.`,
+    });
+  }
   return { mode, integrations: list };
 }

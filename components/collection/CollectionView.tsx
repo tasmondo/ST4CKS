@@ -36,7 +36,7 @@ export function CollectionView() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Collection</h1>
           <p className="text-sm text-ink-muted" data-testid="collection-summary" data-saving={saving ? "true" : "false"}>
-            {all.length} records · {trackCount} tracks · stored {syncTarget === "account" ? "in your CR4TES account" : "on this device"}
+            {all.length} records · {trackCount} tracks · stored {syncTarget === "account" ? "in your CR4TES account" : syncTarget === "simulated" ? "on this device and synced to your demo account (simulated)" : "on this device"}
           </p>
         </div>
         <div className="flex gap-2">

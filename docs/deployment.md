@@ -7,7 +7,7 @@ CR4TES has **not** been deployed anywhere. These are the steps for an operator w
 Any Node 22 host that runs `next start` works, as does Vercel.
 
 1. Build with `npm ci && npm run build`. Start with `npm start`, or `next start -p $PORT`.
-2. Set `NEXT_PUBLIC_APP_URL` to the public origin. Leave everything else empty.
+2. Set `NEXT_PUBLIC_APP_URL` to the public origin. Leave everything else empty. Accounts, the music-service export and admin actions are then simulated in each visitor's browser and labelled as such ([demo.md](demo.md)).
 3. Serve over HTTPS: the service worker and secure cookies need it. HSTS is sent in production.
 
 `outputFileTracingIncludes` makes sure the demo catalogue under `fixtures/` ships with serverless output.

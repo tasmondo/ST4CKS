@@ -247,7 +247,7 @@ test("record removal restores the unloaded state (UI-13)", async ({ page }) => {
 });
 
 test("accessibility: no serious/critical axe violations on primary screens", async ({ page }) => {
-  for (const path of ["/", "/archive", "/collection", "/settings", "/turntable", "/admin", "/offline"]) {
+  for (const path of ["/", "/archive", "/collection", "/settings", "/turntable", "/admin", "/admin?tab=review", "/offline", "/demo", "/auth"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const r = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]["page"] }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();

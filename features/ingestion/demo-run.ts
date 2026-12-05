@@ -20,9 +20,11 @@ export interface DemoIngestionResult {
   pipeline: PipelineResult;
 }
 
-export async function runDemoIngestion(fixturesRoot: string, opts: { repeat?: number } = {}): Promise<DemoIngestionResult> {
+export async function runDemoIngestion(fixturesRoot: string, opts: { repeat?: number; enabledOverrides?: Record<string, boolean> } = {}): Promise<DemoIngestionResult> {
   const shops = JSON.parse(readFileSync(path.join(fixturesRoot, "shops.json"), "utf8")) as RecordShop[];
-  const sources = JSON.parse(readFileSync(path.join(fixturesRoot, "sources.json"), "utf8")) as DiscoverySource[];
+  const overrides = opts.enabledOverrides ?? {};
+  // Admin "enabled" overrides (demo simulation). Permission status still applies: enabling a denied source doesn't make it retrievable.
+  const sources = (JSON.parse(readFileSync(path.join(fixturesRoot, "sources.json"), "utf8")) as DiscoverySource[]).map((s) => (s.id in overrides ? { ...s, enabled: overrides[s.id]! } : s));
   const fetcher = createFixtureFetcher(path.join(fixturesRoot, "sources"));
   const items: NormalisedSourceItem[] = [];
   const runs: IngestionRunRecord[] = [];

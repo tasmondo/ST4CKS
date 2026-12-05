@@ -44,6 +44,12 @@ Catalogue UUIDs are derived from the pipeline's deterministic keys (`lib/databas
 
 **Collections.** `stores/collection.ts` applies mutations optimistically using `features/collections/logic.ts`, writes through to IndexedDB, and in account mode queues an outbox entry. A single-flight `hydrate()` is awaited by every mutation, so a concurrent load cannot overwrite a fresh change. `pendingWrites` lets the UI and the e2e tests wait for durability.
 
+**Simulated services (demo mode only).** `getSimulation()` (`lib/config/env.ts`) enables browser-only stand-ins for the integrations that aren't configured: a demo account with outbox sync, a music service for matching and export, and admin actions.
+- State lives in `stores/simulation.ts` (localStorage).
+- The simulated catalogue and export port are in `providers/simulated/music-service.ts`; the production matching and export logic runs against them.
+- The UI is in `components/simulation/`, and every simulated surface shows a "Simulated" badge.
+- Live mode disables all of it. See [demo.md](demo.md).
+
 ## Rendering
 
 **Crate.** Both renderers share `components/crate/physics.ts` (`sleevePose`) and `useCrateMotion` (a spring controller fed by drag, touch, wheel and keys).
@@ -61,4 +67,4 @@ Catalogue UUIDs are derived from the pipeline's deterministic keys (`lib/databas
 
 ## Operating modes and flags
 
-All flags are evaluated on the server in `lib/config/env.ts`. `getIntegrationStatus()` reports each integration honestly, using one of: `active_demo`, `fixture_only`, `awaiting_configuration`, `awaiting_approval`, `disabled_flag`, `disabled_policy`, `unavailable`, `verified_live`. Nothing reports `verified_live` unless it has actually been verified against the live service.
+All flags are evaluated on the server in `lib/config/env.ts`. `getIntegrationStatus()` reports each integration honestly, using one of: `active_demo`, `simulated` (demo-only browser stand-ins), `fixture_only`, `awaiting_configuration`, `awaiting_approval`, `disabled_flag`, `disabled_policy`, `unavailable`, `verified_live`. Nothing reports `verified_live` unless it has actually been verified against the live service.

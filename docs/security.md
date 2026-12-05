@@ -33,7 +33,8 @@ RLS is enabled on **every** table. These boundaries are verified by `npm run tes
 - **Other headers:** HSTS (production), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, and no `X-Powered-By`.
 - **Cron:** `/api/cron/*` requires a bearer secret of at least 16 characters, compared in constant time. Without a configured secret, every request gets 401.
 - **Disconnect:** the POST rejects cross-origin `Origin` headers.
-- **Admin:** `/admin` is read-only in demo mode. In live mode it requires the `admin` role (`getAdminAccess`).
+- **Admin:** in demo mode, `/admin` actions are simulated and stored only in the browser. In live mode it requires the `admin` role (`getAdminAccess`).
+- **Demo simulation:** `POST /api/demo/ingest` returns 404 in live mode. In demo mode it accepts only a validated `{"enabledOverrides": {…}}` body, runs the fixture pipeline with no network access and persists nothing. Simulated account, music-service and admin state lives in `localStorage` and never leaves the browser ([demo.md](demo.md)).
 
 ## Ingestion
 

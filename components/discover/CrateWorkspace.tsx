@@ -12,15 +12,18 @@ import { Turntable } from "@/components/turntable/Turntable";
 import { DeckPanel } from "@/components/deck/DeckPanel";
 import { ReleaseInspector } from "@/components/release/ReleaseInspector";
 import { formatDate } from "@/lib/format";
+import { SimExportDialog, type SimCandidate } from "@/components/simulation/SimExportDialog";
 
 interface Props {
   crate: CrateView;
   prevWeek: string | null;
   nextWeek: string | null;
   isCurrent: boolean;
+  /** Demo mode only: playlist candidates for the simulated export (null when the simulation is off). */
+  simulatedExport?: SimCandidate[] | null;
 }
 
-export function CrateWorkspace({ crate, prevWeek, nextWeek, isCurrent }: Props) {
+export function CrateWorkspace({ crate, prevWeek, nextWeek, isCurrent, simulatedExport = null }: Props) {
   const [genre, setGenre] = useState<string>("");
   const [shop, setShop] = useState<string>("");
   const [inspecting, setInspecting] = useState<ReleaseView | null>(null);
@@ -51,23 +54,26 @@ export function CrateWorkspace({ crate, prevWeek, nextWeek, isCurrent }: Props) 
             <span suppressHydrationWarning>{new Date(crate.publishedAt).getTime() > Date.now() ? `scheduled publication ${formatDate(crate.publishedAt)}` : `published ${formatDate(crate.publishedAt)}`}</span>
           </p>
         </div>
-        <nav aria-label="Week navigation" className="flex gap-2">
-          {prevWeek ? (
-            <Link className="btn btn-sm" href={`/crates/${prevWeek}`} data-testid="prev-week">
-              ← Previous week
+        <div className="flex flex-wrap items-center gap-2">
+          {simulatedExport && <SimExportDialog crate={crate} candidates={simulatedExport} />}
+          <nav aria-label="Week navigation" className="flex gap-2">
+            {prevWeek ? (
+              <Link className="btn btn-sm" href={`/crates/${prevWeek}`} data-testid="prev-week">
+                ← Previous week
+              </Link>
+            ) : (
+              <span className="btn btn-sm opacity-40" aria-disabled="true">← Previous week</span>
+            )}
+            {nextWeek ? (
+              <Link className="btn btn-sm" href={nextWeek === "current" ? "/" : `/crates/${nextWeek}`} data-testid="next-week">
+                Next week →
+              </Link>
+            ) : null}
+            <Link className="btn btn-sm btn-ghost" href="/archive">
+              Archive
             </Link>
-          ) : (
-            <span className="btn btn-sm opacity-40" aria-disabled="true">← Previous week</span>
-          )}
-          {nextWeek ? (
-            <Link className="btn btn-sm" href={nextWeek === "current" ? "/" : `/crates/${nextWeek}`} data-testid="next-week">
-              Next week →
-            </Link>
-          ) : null}
-          <Link className="btn btn-sm btn-ghost" href="/archive">
-            Archive
-          </Link>
-        </nav>
+          </nav>
+        </div>
       </header>
 
       {crate.origin === "demo" && (

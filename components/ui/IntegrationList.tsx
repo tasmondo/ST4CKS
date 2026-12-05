@@ -1,6 +1,7 @@
 const LABEL: Record<string, [string, string]> = {
   verified_live: ["Live", "text-status border-status/50"],
   active_demo: ["Active (demo)", "text-amber border-amber/50"],
+  simulated: ["Simulated", "text-[#b9a3e3] border-[#5b4a7d]"],
   awaiting_configuration: ["Awaiting configuration", "text-alloy border-[#4a4e52]"],
   awaiting_approval: ["Configured — not verified", "text-[#d9c27a] border-[#6d6040]"],
   fixture_only: ["Fixture-tested only", "text-alloy border-[#4a4e52]"],
