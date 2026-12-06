@@ -28,6 +28,7 @@ export function SaveReleaseButton({ release }: { release: ReleaseView }) {
   const st = releaseStatus(data, release.id, release.tracks.length);
   const whole = !!data.releases[release.id];
   const saving = useCollection((s) => s.pendingWrites > 0);
+  const error = useCollection((s) => s.error);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button
@@ -44,6 +45,11 @@ export function SaveReleaseButton({ release }: { release: ReleaseView }) {
         {saving ? "Saving… " : ""}
         {st.state === "partial" ? `${st.saved} of ${st.total} tracks saved` : st.state === "complete" ? (whole ? `All ${st.total} tracks saved` : `All ${st.total} tracks saved individually`) : "Not in your collection"}
       </span>
+      {error && (
+        <p role="alert" className="w-full text-sm text-[#e59a85]" data-testid="collection-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

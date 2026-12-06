@@ -6,6 +6,7 @@
 | Live worker on Postgres | `CR4TES_TEST_DATABASE_URL=postgres://… npm run test:db` | `tests/integration/live-worker.pg.test.ts` runs the worker against a fresh database built from the real migrations, with the fictional demo shops and sources loaded as live rows and the fixture fetcher standing in for HTTP. It creates and drops databases, so use a disposable server only. Skipped in `npm test` when the variable is unset. |
 | SQL / RLS | `npm run test:sql` | The real `supabase/migrations/*.sql` applied to a throwaway Postgres (with `tests/sql/supabase-shim.sql` standing in for Supabase's `auth` schema and roles), then `tests/sql/rls.test.sql` |
 | End-to-end | `npm run build && npm run test:e2e` | Playwright on Chromium (SwiftShader WebGL) against `next start` on port 3100, with axe-core. Screenshots go to `test-results/journey/` and `test-results/demo/` |
+| Standalone demo | `npm run demo:standalone && npm run test:standalone` | Playwright against `dist/standalone/` served as plain static files: every hash-routed view, playback, demo account, export, and ingestion run in the browser |
 | Static | `npm run lint && npm run typecheck` | ESLint (0 errors) and `tsc --noEmit` |
 
 Running the SQL suite locally:
@@ -26,6 +27,7 @@ PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres npm run test:sql
   - The job queue enforced one job per slot, and the run lock admitted one worker at a time.
 - Playwright: **9 / 9 passed** (full journey, mobile, reduced motion, no-WebGL fallback, record removal, axe on 10 screens including `/demo` and `/auth`, security, and the two simulated-demo tests in `tests/e2e/demo.spec.ts`).
 - SQL/RLS: **11 / 11 checks passed** on PostgreSQL 16.
+- Standalone demo (`npm run test:standalone`): **2 / 2 passed** against `dist/standalone/` served as static files.
 - Lint: 0 errors (15 warnings). Typecheck: clean.
 
 ## Requirement mapping

@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
+    "test:standalone": "playwright test -c playwright.standalone.config.ts --trace off",
     "demo:generate": "tsx scripts/generate-demo.ts",
     "demo:audio": "tsx scripts/generate-audio.ts",
     "demo:icons": "tsx scripts/generate-icons.ts",
@@ -24,6 +25,7 @@
     "test:sql": "bash tests/sql/run.sh",
     "demo:matching": "tsx scripts/demo/matching-fixtures.ts",
     "ingest:live": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/run-live-ingestion.ts",
+    "demo:standalone": "tsx --conditions=react-server scripts/build-standalone.ts",
     "test:db": "vitest run tests/integration/live-worker.pg.test.ts"
   },
   "dependencies": {

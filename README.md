@@ -62,6 +62,7 @@ Every setting is listed in [`.env.example`](.env.example). Copy it to `.env.loca
 | `npm run test:sql` | Applies the real Supabase migrations to a throwaway Postgres and runs RLS tests (needs `PGHOST` / `PGPORT` / `PGUSER`) |
 | `npm run demo:generate` | Regenerates the demo world, then runs it through the **real** adapters and pipeline into `fixtures/generated/demo-catalog.json` |
 | `npm run demo:audio` / `demo:icons` | Regenerates the original synthesised audio and the PWA icons |
+| `npm run demo:standalone` | Builds `dist/standalone/`: the demo as static files that run entirely in the browser, with no server ([docs/demo.md](docs/demo.md#standalone-build-no-server)). Test it with `npm run test:standalone` |
 | `npm run demo:matching` | Regenerates the 32 simulated matching cases (`fixtures/matching/cases.json`) |
 
 ## Documentation

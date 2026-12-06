@@ -54,6 +54,17 @@ Simulation state is kept in `localStorage` under `cr4tes.simulation` (`stores/si
 - the outbox;
 - crate positions.
 
+## Standalone build (no server)
+
+`npm run demo:standalone` writes `dist/standalone/`: the same app in demo mode, as static files that run entirely in the browser. It can be opened from any static host, or published as a claude.ai artifact; the artifact needs `-- --google-fonts`, see below.
+
+- **Same components.** `standalone/main.tsx` renders the shared components: crate, inspector, turntable, collection, settings, demo account, admin screens and demo guide. Small shims stand in for `next/link`, `next/navigation` and `next/dynamic`, and hash routing replaces the App Router. App paths map to plain hashes such as `#crate-2026-W48`, `#release-…`, `#admin-runs` and `#demo-guide` (`standalone/routes.ts`).
+- **Precomputed data.** At build time, `scripts/build-standalone.ts` writes `data.json`. It holds the catalogue views from `DemoCatalogRepository`, the admin data (including duplicate cases), and the integration status of a credential-free demo deployment. Every integration env var is cleared before the build, so no developer `.env` values can leak in.
+- **Ingestion in the browser.** "Run ingestion" runs the real adapters and pipeline in the page (`features/ingestion/demo-core.ts`) over `fixtures.json`, via an in-memory fixture fetcher. No server route is involved.
+- **Fonts.** By default the IBM Plex woff2 files ship with the build, so it makes no outside requests. With `-- --google-fonts`, the same families load from Google Fonts instead, which the claude.ai artifact viewer allows.
+- **Storage.** It needs browser storage for saves to persist. If storage is blocked, the simulations still work in memory, and saving a record shows the collection's error message.
+- **Tests.** `npm run test:standalone` serves the build as plain static files and checks every view, playback, the simulated flows and in-browser ingestion.
+
 ## Limits
 
 - Simulations show product behaviour; they don't verify any integration. Nothing simulated is reported as live.

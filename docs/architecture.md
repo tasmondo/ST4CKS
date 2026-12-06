@@ -49,6 +49,7 @@ Catalogue UUIDs are derived from the pipeline's deterministic keys (`lib/databas
 - The simulated catalogue and export port are in `providers/simulated/music-service.ts`; the production matching and export logic runs against them.
 - The UI is in `components/simulation/`, and every simulated surface shows a "Simulated" badge.
 - Live mode disables all of it. See [demo.md](demo.md).
+- `standalone/` plus `scripts/build-standalone.ts` produce a serverless copy of demo mode from the same components. Shared screens such as `components/admin/AdminScreens.tsx`, `ArchiveList`, `ReleasePage` and `SettingsScreen` take their data as props, so both the Next pages and the standalone build render them.
 
 ## Rendering
 

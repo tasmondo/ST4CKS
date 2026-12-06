@@ -19,7 +19,8 @@ export function SimulationBridge({ enabled, account }: { enabled: boolean; accou
   const pending = useCollection((s) => s.pendingWrites);
 
   useEffect(() => {
-    if (enabled) void useSimulation.persist.rehydrate();
+    // `persist` is absent when the browser blocks storage; the simulation then lives in memory only.
+    if (enabled) void useSimulation.persist?.rehydrate();
   }, [enabled]);
 
   useEffect(() => {

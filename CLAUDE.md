@@ -10,6 +10,7 @@ Next.js 16 App Router + React 19 + TypeScript (strict), Tailwind 4, R3F / Three.
 - `npm run test:sql`: real migrations against a throwaway Postgres (`PGHOST` / `PGPORT` / `PGUSER`).
 - `npm run test:db`: live ingestion worker against a throwaway Postgres (`CR4TES_TEST_DATABASE_URL`, an admin URL on a disposable server; the test creates and drops databases). Skipped in `npm test` without it.
 - `npm run ingest:live`: one live ingestion job (needs `ENABLE_LIVE_INGESTION=true`, `DATABASE_URL`).
+- `npm run demo:standalone`, then `npm run test:standalone`: serverless demo build in `dist/standalone/`. Screens shared with it take data as props; keep server-only code out of them.
 - `npm run demo:generate`: after changing the demo world, adapters, extraction, scoring or the pipeline, regenerate `fixtures/generated/demo-catalog.json`, then rerun the pipeline test. Matching fixtures: `npm run demo:matching`.
 
 ## Rules

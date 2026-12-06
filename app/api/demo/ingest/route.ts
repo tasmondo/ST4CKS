@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import path from "node:path";
 import { z } from "zod";
 import { getMode } from "@/lib/config/env";
-import { runDemoIngestion } from "@/features/ingestion/demo-run";
+import { runDemoIngestion, summariseDemoIngestion } from "@/features/ingestion/demo-run";
 
 export const dynamic = "force-dynamic";
 
@@ -28,25 +28,5 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
 
   const r = await runDemoIngestion(path.join(process.cwd(), "fixtures/demo"), { enabledOverrides: parsed.data.enabledOverrides });
-  const bySource = new Map<string, { sourceId: string; ok: number; skipped: number; failed: number; items: number; lastError: string | null }>();
-  for (const run of r.runs) {
-    const e = bySource.get(run.sourceId) ?? { sourceId: run.sourceId, ok: 0, skipped: 0, failed: 0, items: 0, lastError: null };
-    if (run.status === "ok" || run.status === "not_modified") e.ok++;
-    else if (run.status === "skipped") e.skipped++;
-    else e.failed++;
-    e.items += run.itemCount;
-    if (run.error) e.lastError = run.error;
-    bySource.set(run.sourceId, e);
-  }
-  return NextResponse.json({
-    mode: "demo",
-    simulated: true,
-    persisted: false,
-    sources: [...bySource.values()],
-    runs: r.runs.length,
-    items: r.items.length,
-    stats: r.pipeline.stats,
-    crates: r.pipeline.weeks.map((w) => ({ weekId: w.week.id, releases: w.crate.items.length, playlist: w.playlist.length })),
-    review: r.pipeline.review.length,
-  });
+  return NextResponse.json(summariseDemoIngestion(r));
 }

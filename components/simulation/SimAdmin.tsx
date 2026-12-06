@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { useSimulation, type SimRun } from "@/stores/simulation";
 import { SimulatedBadge } from "./SimulatedBadge";
+import type { DemoIngestionSummary } from "@/features/ingestion/demo-core";
 
 const pill = (tone: "ok" | "warn" | "bad" | "muted") =>
   `tag rounded border px-1.5 py-0.5 ${{ ok: "text-status border-status/40", warn: "text-amber border-amber/40", bad: "text-[#e59a85] border-[#7a3b2a]", muted: "text-alloy border-[#3a3e41]" }[tone]}`;
@@ -61,14 +62,16 @@ export function SimReviewSummary({ total }: { total: number }) {
   );
 }
 
-interface IngestResponse {
-  sources: Array<{ sourceId: string; ok: number; skipped: number; failed: number; items: number; lastError: string | null }>;
-  items: number;
-  crates: Array<{ weekId: string; releases: number; playlist: number }>;
-  review: number;
+type IngestResponse = Pick<DemoIngestionSummary, "sources" | "items" | "crates" | "review">;
+
+async function runOnServer(enabledOverrides: Record<string, boolean>): Promise<IngestResponse> {
+  const res = await fetch("/api/demo/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ enabledOverrides }) });
+  if (!res.ok) throw new Error("demo ingestion failed");
+  return (await res.json()) as IngestResponse;
 }
 
-export function SimIngestPanel() {
+/** `run` defaults to the demo-only server route; the standalone demo passes an in-browser runner. */
+export function SimIngestPanel({ run: runner = runOnServer, where = "server" }: { run?: (enabledOverrides: Record<string, boolean>) => Promise<IngestResponse>; where?: "server" | "browser" }) {
   const overrides = useSimulation((s) => s.admin.sources);
   const runs = useSimulation((s) => s.admin.runs);
   const addRun = useSimulation((s) => s.addRun);
@@ -80,9 +83,7 @@ export function SimIngestPanel() {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/demo/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ enabledOverrides: overrides }) });
-      if (!res.ok) throw new Error();
-      const body = (await res.json()) as IngestResponse;
+      const body = await runner(overrides);
       setLast(body);
       const r: SimRun = {
         id: `simrun-${Date.now()}`,
@@ -113,7 +114,7 @@ export function SimIngestPanel() {
         </button>
       </div>
       <p className="mt-1 text-xs text-ink-muted">
-        Runs the real adapters and pipeline over the fictional fixture sources, with your source toggles ({Object.keys(overrides).length} changed). Nothing is fetched from the network and nothing is saved on the server.
+        Runs the real adapters and pipeline over the fictional fixture sources, with your source toggles ({Object.keys(overrides).length} changed). Nothing is fetched from the network and nothing is saved{where === "server" ? " on the server" : ""}.
       </p>
       {error && (
         <p role="alert" className="mt-2 text-sm text-[#e59a85]">

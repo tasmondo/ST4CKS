@@ -2,7 +2,7 @@ import next from "eslint-config-next/core-web-vitals";
 import ts from "eslint-config-next/typescript";
 
 const config = [
-  { ignores: [".next/**", "node_modules/**", "public/**", "supabase/functions/**", "test-results/**", "playwright-report/**", "next-env.d.ts"] },
+  { ignores: [".next/**", "node_modules/**", "public/**", "supabase/functions/**", "test-results/**", "playwright-report/**", "dist/**", "next-env.d.ts"] },
   ...next,
   ...ts,
   {
