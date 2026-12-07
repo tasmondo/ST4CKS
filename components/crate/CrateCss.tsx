@@ -6,19 +6,29 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReleaseView } from "@/types/view";
-import { sleevePose } from "./physics";
+import { cyclicOffset, sleevePose } from "./physics";
 import type { CrateRendererProps } from "./types";
 import { GenericSleeve } from "./GenericSleeve";
 
+/** Records drawn: the front one, the one in transit or last sent to the back, and this many behind. */
 const WINDOW_BEHIND = 14;
-const WINDOW_FRONT = 10;
+
+/** Indices within the drawn window at browse position pos (the crate is cyclic). */
+function windowAt(pos: number, n: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const d = cyclicOffset(i, pos, n);
+    if (d <= WINDOW_BEHIND) out.push(i); // includes the record in transit or just sent to the back (d < 0)
+  }
+  return out;
+}
 
 export function CrateCss({ releases, activeIndex, motion, onSelect, onActivate }: CrateRendererProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const sleeveRefs = useRef(new Map<number, HTMLDivElement>());
   const shadeRefs = useRef(new Map<number, HTMLDivElement>());
   const [size, setSize] = useState({ w: 600, h: 420 });
-  const [win, setWin] = useState<[number, number]>([0, Math.min(releases.length - 1, WINDOW_BEHIND)]);
+  const [win, setWin] = useState<string>(() => windowAt(activeIndex, releases.length).join(","));
 
   useLayoutEffect(() => {
     const el = stageRef.current;
@@ -45,15 +55,15 @@ export function CrateCss({ releases, activeIndex, motion, onSelect, onActivate }
   });
   useEffect(() => {
     const apply = (pos: number) => {
-      const lo = Math.max(0, Math.floor(pos) - WINDOW_FRONT);
-      const hi = Math.min(releases.length - 1, Math.ceil(pos) + WINDOW_BEHIND);
-      setWin((w) => (w[0] === lo && w[1] === hi ? w : [lo, hi]));
+      const next = windowAt(pos, releases.length).join(",");
+      setWin((w) => (w === next ? w : next));
       for (const [i, el] of sleeveRefs.current) {
-        const p = sleevePose(i, pos);
+        const p = sleevePose(i, pos, releases.length);
         el.style.transform = `translate3d(${(p.x * S).toFixed(2)}px, ${(-p.lift * S).toFixed(2)}px, ${(-p.depth * dz).toFixed(2)}px) rotateX(${p.tilt.toFixed(2)}deg) rotateZ(${p.roll.toFixed(2)}deg)`;
         const shade = shadeRefs.current.get(i);
         if (shade) {
-          const behind = i - pos;
+          const d = cyclicOffset(i, pos, releases.length);
+          const behind = d >= 0 ? d : -d * (releases.length - 1); // in transit: shade as it travels back
           // Occlusion: records behind the active one sit in the shadow of the stack.
           const o = behind > 0.5 ? Math.min(0.62, 0.25 + behind * 0.05) : behind < -0.5 ? 0.35 : 0.04 + Math.abs(behind) * 0.2;
           shade.style.opacity = o.toFixed(3);
@@ -64,8 +74,7 @@ export function CrateCss({ releases, activeIndex, motion, onSelect, onActivate }
     return motion.subscribe(apply);
   }, [motion, releases.length, S, dz]);
 
-  const visible: number[] = [];
-  for (let i = win[0]; i <= win[1]; i++) visible.push(i);
+  const visible = win ? win.split(",").map(Number) : [];
 
   return (
     <div ref={stageRef} className="crate-stage absolute inset-0 overflow-hidden" data-renderer="css">
@@ -96,7 +105,7 @@ export function CrateCss({ releases, activeIndex, motion, onSelect, onActivate }
 
         {visible.map((i) => {
           const r = releases[i]!;
-          const lod = Math.abs(i - activeIndex) <= 9;
+          const lod = cyclicOffset(i, activeIndex, releases.length) <= 9;
           return (
             <div
               key={r.id}

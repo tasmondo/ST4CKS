@@ -123,7 +123,7 @@ function VinylRecordImpl({ release, track, quality }: Props) {
       <circle r={INNER_R - 1} fill="#121214" />
       <circle r={INNER_R - 4} fill="none" stroke="#000" strokeOpacity={0.6} strokeWidth={0.8} />
       <text fontFamily="IBM Plex Mono, monospace" fontSize={7.5} fill="#7d7f84" fillOpacity={0.75} letterSpacing={1}>
-        <textPath href={`#${id}-wax`}>{`${cat || "NO-CAT"}-${side}1 ✻ ${release.origin === "demo" ? "DEMO CUT" : "CUT"}`}</textPath>
+        <textPath href={`#${id}-wax`}>{`${cat || "NO-CAT"}-${side}1 ✻ CUT`}</textPath>
       </text>
       <text fontFamily="IBM Plex Mono, monospace" fontSize={6.5} fill="#7d7f84" fillOpacity={0.55} letterSpacing={1.4}>
         <textPath href={`#${id}-wax2`}>{`△ ${seed.toString(36).slice(0, 5).toUpperCase()}`}</textPath>
@@ -149,7 +149,7 @@ function VinylRecordImpl({ release, track, quality }: Props) {
       <text x={60} y={-12} fontSize={9} fontFamily="IBM Plex Mono, monospace" fill={style.ink} fillOpacity={0.85}>33⅓</text>
       <text x={60} y={-2} fontSize={6.5} fontFamily="IBM Plex Mono, monospace" fill={style.ink} fillOpacity={0.7}>RPM</text>
       <text y={88} textAnchor="middle" fontSize={6} fontFamily="IBM Plex Mono, monospace" fill={style.ink} fillOpacity={0.6}>
-        {release.origin === "demo" ? "FICTIONAL DEMONSTRATION RELEASE" : "℗ SEE SOURCE ATTRIBUTION"}
+        {release.origin === "demo" ? "ORIGINAL SYNTHESISED AUDIO" : "℗ SEE SOURCE ATTRIBUTION"}
       </text>
       {/* Spindle hole */}
       <circle r={5.2} fill="#070707" />

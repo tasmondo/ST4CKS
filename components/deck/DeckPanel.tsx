@@ -2,7 +2,6 @@
 /** Now-playing panel beside the deck: track info, seek, volume, prev/next, remove record. */
 import Link from "next/link";
 import { usePlayback } from "@/stores/playback";
-import { useSettings } from "@/stores/settings";
 import { removeRecord, seekTo, setVolume, stepTrack } from "@/lib/playback/engine";
 import { formatDuration } from "@/lib/format";
 import { Icon } from "@/components/shell/Icon";
@@ -11,14 +10,12 @@ import { SaveTrackButton } from "@/components/release/SaveButtons";
 export function DeckPanel({ compact = false }: { compact?: boolean }) {
   const deck = usePlayback((s) => s.deck);
   const pb = usePlayback((s) => s.playback);
-  const vari = useSettings((s) => s.varispeedDemoAudio);
-  const setSettings = useSettings((s) => s.set);
 
   if (!deck.release || !deck.track) {
     return (
       <div className="bench rounded-xl p-4 text-sm text-ink-muted" data-testid="deck-panel">
         <p className="text-sleeve">No record on the deck.</p>
-        <p className="mt-1">Inspect a record in the crate and choose a track to load it onto the platter.</p>
+        <p className="mt-1">Press PLAY under the crate, or open a record&rsquo;s INFO and choose a track, to load it onto the platter.</p>
       </div>
     );
   }
@@ -31,7 +28,7 @@ export function DeckPanel({ compact = false }: { compact?: boolean }) {
         {release.artwork.front ? <img src={release.artwork.front} alt="" className="h-14 w-14 rounded-sm object-cover shadow-md" /> : <div className="generic-sleeve h-14 w-14 rounded-sm" />}
         <div className="min-w-0 flex-1">
           <div className="tag text-alloy">
-            {track.position} · {track.playable ? <span className="text-status">Demo audio</span> : <span>No audio available</span>}
+            {track.position} · {track.playable ? <span className="text-status">Audio</span> : <span>No audio available</span>}
           </div>
           <div className="truncate font-medium text-sleeve" data-testid="deck-track-title">
             {track.title}
@@ -67,7 +64,7 @@ export function DeckPanel({ compact = false }: { compact?: boolean }) {
         </div>
       ) : (
         <p className="mt-3 rounded-md border border-[#3a3e41] bg-[#1a1b1c] p-2 text-sm text-ink-muted" role="note">
-          No demonstration audio exists for this track. The platter will not start without genuine audio — CR4TES never simulates playback.
+          No audio exists for this track. The platter will not start without real audio.
         </p>
       )}
 
@@ -95,12 +92,6 @@ export function DeckPanel({ compact = false }: { compact?: boolean }) {
           </label>
         )}
       </div>
-      {!compact && (
-        <label className="mt-3 flex items-start gap-2 text-xs text-ink-muted">
-          <input type="checkbox" checked={vari} onChange={(e) => setSettings({ varispeedDemoAudio: e.target.checked })} className="mt-0.5 accent-[#cd764b]" data-testid="varispeed-toggle" />
-          <span>Varispeed demo audio — apply the pitch fader to playback speed and pitch (demonstration audio only). Off: pitch affects the platter&rsquo;s visual speed only.</span>
-        </label>
-      )}
     </div>
   );
 }

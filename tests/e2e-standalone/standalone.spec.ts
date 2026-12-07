@@ -21,7 +21,8 @@ test("every view renders from static files", async ({ page }) => {
   const errors = errorsOf(page);
   await page.goto("/");
   await expect(page.getByTestId("week-label")).toBeVisible();
-  await expect(page.getByTestId("mode-badge")).toHaveText(/demo/i);
+  await expect(page.getByTestId("mode-badge")).toHaveText("Demo");
+  await expect(page.locator("body")).not.toContainText(/demonstration|simulated|fictional/i);
   for (const [hash, check] of [
     ["archive", "archive-list"],
     ["crate-2026-W48", "week-label"],
@@ -36,7 +37,7 @@ test("every view renders from static files", async ({ page }) => {
     ["admin-matching", "admin-matching"],
     ["admin-publishing-2026-W48", "sim-publish"],
     ["admin-health", "admin-health"],
-    ["demo-guide", "standalone-note"],
+    ["demo-guide", "standalone-note"], // the guide is in Settings now
   ] as const) {
     await go(page, hash);
     if (check) await expect(page.getByTestId(check), hash).toBeVisible();
@@ -53,17 +54,13 @@ test("every view renders from static files", async ({ page }) => {
 test("playback, save, simulated account, export and in-browser ingestion", async ({ page }) => {
   const errors = errorsOf(page);
   await page.goto("/");
-  // Find a playable record and play it.
-  for (let i = 0; i < 40; i++) {
-    await page.getByTestId("crate-inspect").click();
-    if ((await page.getByTestId("inspector").locator('[data-testid^="play-"]').count()) > 0) break;
-    await page.getByTestId("inspector-close").click();
-    await page.getByTestId("crate-next").click();
-  }
+  // The front record has its own original track: PLAY starts it on the deck.
+  await page.getByTestId("crate-play").click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __CR4TES_DECK__?: { velocity: number } }).__CR4TES_DECK__?.velocity ?? 0), { timeout: 15_000 }).toBeGreaterThan(100);
+  await page.getByTestId("crate-inspect").click();
   await page.getByTestId("inspector").getByTestId("save-release").click();
   await expect(page.getByTestId("inspector").getByTestId("save-release")).toHaveAttribute("aria-pressed", "true");
-  await page.getByTestId("inspector").locator('[data-testid^="play-"]').first().click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __CR4TES_DECK__?: { velocity: number } }).__CR4TES_DECK__?.velocity ?? 0), { timeout: 15_000 }).toBeGreaterThan(100);
+  await page.getByTestId("inspector-close").click();
 
   await go(page, "account");
   await page.getByTestId("sim-signin").click();
@@ -77,7 +74,7 @@ test("playback, save, simulated account, export and in-browser ingestion", async
   await page.getByTestId("sim-export-open").click();
   await page.getByTestId("sim-export-run").click();
   await expect(page.getByTestId("sim-export-report")).toHaveAttribute("data-status", "created");
-  await page.getByRole("link", { name: "View it in the simulated library" }).click();
+  await page.getByRole("link", { name: "View it in your library" }).click();
   await expect(page).toHaveURL(/#preferences$/);
   await expect(page.getByTestId("sim-playlists")).toBeVisible();
 

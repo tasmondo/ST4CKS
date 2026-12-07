@@ -17,7 +17,7 @@ PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres npm run test:sql
 
 ## Latest results (2026-12-05, this environment)
 
-- Vitest (`npm test`): **145 passed, 7 skipped** in 14 files. The 7 skipped are the Postgres worker tests, which need a database URL.
+- Vitest (`npm test`): **151 passed, 7 skipped** in 15 files. The 7 skipped are the Postgres worker tests, which need a database URL.
 - Live worker on Postgres (`npm run test:db`, PostgreSQL 16): **7 / 7 passed**.
   - The worker ran week by week through W47–W49 and published each closed week exactly once.
   - The published crates match the demo pipeline's crates release for release.
@@ -25,7 +25,7 @@ PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres npm run test:sql
   - Validators, health and run history were recorded.
   - Anonymous users read published data through RLS.
   - The job queue enforced one job per slot, and the run lock admitted one worker at a time.
-- Playwright: **9 / 9 passed** (full journey, mobile, reduced motion, no-WebGL fallback, record removal, axe on 10 screens including `/demo` and `/auth`, security, and the two simulated-demo tests in `tests/e2e/demo.spec.ts`).
+- Playwright: **11 / 11 passed** (full journey, mobile, reduced motion, no-WebGL fallback, the cyclic crate with PLAY, record removal, axe on 10 screens including `/demo` (which redirects to Settings) and `/auth`, security, and the three demo tests in `tests/e2e/demo.spec.ts`, one of which checks that no page outside Settings says "demo", "simulated" or "fictional").
 - SQL/RLS: **11 / 11 checks passed** on PostgreSQL 16.
 - Standalone demo (`npm run test:standalone`): **2 / 2 passed** against `dist/standalone/` served as static files.
 - Lint: 0 errors (15 warnings). Typecheck: clean.
@@ -57,7 +57,7 @@ SP-01 to SP-10 are tagged and passing **against simulated Spotify responses**. T
 
 | ID | Where | How |
 | --- | --- | --- |
-| UI-01 stable order | e2e journey step 3 | Keyboard, buttons and Home move `data-active-index` deterministically |
+| UI-01 stable order | e2e journey step 3 | Keyboard, buttons and Home move `data-active-index` deterministically (swipes queue during the pause after a swipe) |
 | UI-02 pointer/touch | e2e mobile | Touch swipe advances exactly one record |
 | UI-03 selection loads correct release/recording | e2e steps 4–8 | Inspector title and deck track match the selected record |
 | UI-04 no visible clipping | screenshots | Manual review of `test-results/journey/*.png` (not automated) |
@@ -69,7 +69,7 @@ SP-01 to SP-10 are tagged and passing **against simulated Spotify responses**. T
 | UI-11 pause state | e2e steps 12–13 | Velocity 0, arm lifted, angle held |
 | UI-12 exact pitch reset | unit components / turntable + e2e steps 17–18 | |
 | UI-13 record removal | e2e "record removal" | |
-| UI-14 reduced motion | e2e test 32 | |
+| UI-14 reduced motion | e2e test 32 | Full motion is the default; the test chooses "Reduce motion" in Settings |
 | UI-15 no WebGL | e2e test 33 | CSS renderer: browse, inspect, position restore |
 
 ### Visual (§117)

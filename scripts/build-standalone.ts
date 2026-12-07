@@ -130,7 +130,7 @@ async function main() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111213">
 <meta name="robots" content="noindex">
-<title>CR4TES demo</title>
+<title>CR4TES</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 ${googleFonts ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">\n' : ""}<link rel="stylesheet" href="app.css">
 </head>
@@ -138,7 +138,6 @@ ${googleFonts ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?
 <div id="boot" class="grid min-h-dvh place-items-center p-6 text-center">
   <div>
     <p class="text-2xl font-semibold tracking-[0.2em] text-sleeve">CR4TES</p>
-    <p class="mt-2 text-sm text-ink-muted">Standalone demo: fictional shops, releases and original audio. Runs entirely in this page.</p>
     <p id="boot-status" class="mt-4 text-sm text-alloy" role="status">Loading the catalogue…</p>
   </div>
 </div>

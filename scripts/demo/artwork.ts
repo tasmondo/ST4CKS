@@ -246,7 +246,7 @@ export function renderSleeve(spec: SleeveSpec): string {
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${artist} – ${title} (original demonstration sleeve)"><defs>${defs.join("")}</defs>${body.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${artist} – ${title} (original sleeve)"><defs>${defs.join("")}</defs>${body.join("")}</svg>`;
 }
 
 /** Reverse sleeve: original information panel (no invented credits beyond fictional tracklist). */
@@ -258,5 +258,5 @@ export function renderBackSleeve(spec: SleeveSpec, tracks: Array<{ position: str
         `<text x="60" y="${170 + i * 34}" font-family="${MONO}" font-size="20" fill="${fg}">${esc(t.position)}  ${esc(t.title)}${t.version ? ` (${esc(t.version)})` : ""}</text>`,
     )
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="${bg}"/><rect x="40" y="40" width="520" height="520" fill="none" stroke="${fg}" stroke-width="1.5"/><text x="60" y="100" font-family="${SANS}" font-weight="700" font-size="28" fill="${fg}">${esc(spec.artist)}</text><text x="60" y="132" font-family="${SANS}" font-size="20" fill="${a1}">${esc(spec.title)}</text>${lines}<text x="60" y="520" font-family="${MONO}" font-size="14" fill="${fg}">${esc(spec.label)} · ${esc(spec.cat)}</text><text x="60" y="542" font-family="${MONO}" font-size="11" fill="${fg}" opacity="0.6">Fictional demonstration release · original artwork generated for CR4TES</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="${bg}"/><rect x="40" y="40" width="520" height="520" fill="none" stroke="${fg}" stroke-width="1.5"/><text x="60" y="100" font-family="${SANS}" font-weight="700" font-size="28" fill="${fg}">${esc(spec.artist)}</text><text x="60" y="132" font-family="${SANS}" font-size="20" fill="${a1}">${esc(spec.title)}</text>${lines}<text x="60" y="520" font-family="${MONO}" font-size="14" fill="${fg}">${esc(spec.label)} · ${esc(spec.cat)}</text><text x="60" y="542" font-family="${MONO}" font-size="11" fill="${fg}" opacity="0.6">Original artwork generated for CR4TES</text></svg>`;
 }

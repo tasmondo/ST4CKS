@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSimulation } from "@/stores/simulation";
 import { useCollection } from "@/stores/collection";
-import { SimulatedBadge } from "./SimulatedBadge";
 
 export function SimSignIn() {
   const account = useSimulation((s) => s.account);
@@ -21,11 +20,11 @@ export function SimSignIn() {
     return (
       <div className="flex flex-col gap-3" data-testid="sim-account">
         <p className="text-sm">
-          Signed in to the demo account as <strong className="text-sleeve">{account.displayName}</strong>
+          Signed in as <strong className="text-sleeve">{account.displayName}</strong>
           {account.email && <span className="text-ink-muted"> ({account.email})</span>}.
         </p>
         <p className="text-sm text-ink-muted" data-testid="sim-sync">
-          {sync.importedOnSignIn} device records imported on sign-in · {sync.applied} changes synced since (simulated)
+          {sync.importedOnSignIn} device records imported on sign-in · {sync.applied} changes synced since, in this browser
         </p>
         {sync.recent.length > 0 && (
           <ul className="space-y-0.5 font-mono text-[11px] text-alloy">
@@ -63,7 +62,7 @@ export function SimSignIn() {
     >
       <label className="flex flex-col gap-1 text-sm">
         Display name
-        <input className="h-11 rounded-lg border border-[#3a3e41] bg-[#18191a] px-3" value={name} onChange={(e) => setName(e.target.value)} placeholder="Demo listener" autoComplete="off" />
+        <input className="h-11 rounded-lg border border-[#3a3e41] bg-[#18191a] px-3" value={name} onChange={(e) => setName(e.target.value)} placeholder="Listener" autoComplete="off" />
       </label>
       <label className="flex flex-col gap-1 text-sm">
         Email (not sent anywhere)
@@ -72,10 +71,10 @@ export function SimSignIn() {
       {sent ? (
         <>
           <p role="status" className="text-sm text-amber">
-            In live mode we&rsquo;d email you a one-time sign-in link. In this demo no email is sent: use the simulated link below.
+            No email is sent: use the sign-in link below.
           </p>
           <button className="btn" type="submit" data-testid="sim-signin-link">
-            Open the simulated sign-in link
+            Open the sign-in link
           </button>
         </>
       ) : (
@@ -83,9 +82,7 @@ export function SimSignIn() {
           Send sign-in link
         </button>
       )}
-      <p className="flex items-center gap-2 text-xs text-alloy">
-        <SimulatedBadge /> Demo accounts live only in this browser.
-      </p>
+      <p className="text-xs text-alloy">This account lives only in this browser.</p>
     </form>
   );
 }

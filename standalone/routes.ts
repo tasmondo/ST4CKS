@@ -1,5 +1,5 @@
 /**
- * Hash routing for the standalone demo. App paths (as the shared components
+ * Hash routing for the standalone build. App paths (as the shared components
  * write them, e.g. "/crates/2026-W48" or "/admin?tab=runs") map to plain
  * "#name" hashes made of letters, digits and hyphens, which is all the
  * artifact viewer passes through.
@@ -7,13 +7,13 @@
 import { useSyncExternalStore } from "react";
 
 export interface Route {
-  view: "discover" | "crate" | "archive" | "release" | "turntable" | "collection" | "settings" | "account" | "admin" | "demo" | "not-found";
+  view: "discover" | "crate" | "archive" | "release" | "turntable" | "collection" | "settings" | "account" | "admin" | "not-found";
   week?: string;
   releaseId?: string;
   tab?: string;
 }
 
-const SIMPLE: Record<string, string> = { "/archive": "archive", "/turntable": "turntable", "/collection": "collection", "/settings": "preferences", "/auth": "account", "/demo": "demo-guide" };
+const SIMPLE: Record<string, string> = { "/archive": "archive", "/turntable": "turntable", "/collection": "collection", "/settings": "preferences", "/auth": "account" };
 const SIMPLE_BACK = Object.fromEntries(Object.entries(SIMPLE).map(([p, h]) => [h, p]));
 
 /** "/release/rel_abc?x#frag" → { hash: "release-abc", fragment: "frag" }. External links return null. */
@@ -26,6 +26,8 @@ export function pathToHash(href: string): { hash: string; fragment: string | nul
   let m: RegExpExecArray | null;
   if (path === "/" || path === "") return { hash: "discover", fragment };
   if (SIMPLE[path]) return { hash: SIMPLE[path]!, fragment };
+  // The demo guide lives in Settings.
+  if (path === "/demo") return { hash: "preferences", fragment: "demo" };
   if ((m = /^\/crates\/(\d{4}-W\d{2})$/.exec(path))) return { hash: `crate-${m[1]}`, fragment };
   if ((m = /^\/release\/rel_([0-9a-z]+)$/i.exec(path))) return { hash: `release-${m[1]}`, fragment };
   if (path === "/admin") {
@@ -40,9 +42,10 @@ export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, "");
   let m: RegExpExecArray | null;
   if (h === "" || h === "discover") return { view: "discover" };
+  if (h === "demo-guide") return { view: "settings" }; // older links: the demo guide is now in Settings
   if (SIMPLE_BACK[h]) {
     const p = SIMPLE_BACK[h]!;
-    return { view: ({ "/archive": "archive", "/turntable": "turntable", "/collection": "collection", "/settings": "settings", "/auth": "account", "/demo": "demo" } as const)[p as "/archive"] };
+    return { view: ({ "/archive": "archive", "/turntable": "turntable", "/collection": "collection", "/settings": "settings", "/auth": "account" } as const)[p as "/archive"] };
   }
   if ((m = /^crate-(\d{4}-W\d{2})$/.exec(h))) return { view: "crate", week: m[1] };
   if ((m = /^release-([0-9a-z]+)$/i.exec(h))) return { view: "release", releaseId: `rel_${m[1]}` };
@@ -65,8 +68,6 @@ export function routePath(r: Route): string {
       return "/settings";
     case "account":
       return "/auth";
-    case "demo":
-      return "/demo";
     case "not-found":
       return "/404";
     default:

@@ -201,6 +201,9 @@ test("31. responsive mobile layout", async ({ browser }) => {
 test("32. reduced-motion mode keeps essential functionality", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
+  // Full motion is the default, so choose reduced motion in Settings.
+  await page.goto("/settings");
+  await page.getByText("Reduce motion", { exact: true }).click();
   await page.goto("/");
   await expect(page.getByTestId("turntable")).toHaveAttribute("data-reduced-motion", "true");
   await inspectFirstPlayable(page);
@@ -229,6 +232,32 @@ test("33. rendering fallback (no WebGL) preserves browsing and inspection", asyn
   await expect(page.getByTestId("inspector")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(crate).toHaveAttribute("data-active-index", "3");
+});
+
+test("crate: swiped records go to the back, swipes pause between records, PLAY plays the front record", async ({ page }) => {
+  await page.goto("/?renderer=fallback");
+  const crate = page.getByTestId("crate");
+  await expect(crate).toHaveAttribute("data-renderer", "css");
+  await expect(page.getByTestId("crate-prev")).toHaveText(/↑\s*PREV/);
+  await expect(page.getByTestId("crate-next")).toHaveText(/↓\s*NEXT/);
+  await expect(page.getByTestId("crate-inspect")).toHaveText(/⊕\s*INFO/);
+  await expect(page.getByTestId("crate-play")).toHaveText(/▷\s*PLAY/);
+  const total = await crate.locator('[role="option"]').count();
+  // Cyclic: going back from the first record brings the last one forward from the back of the stack.
+  await page.getByTestId("crate-prev").click();
+  await expect(crate).toHaveAttribute("data-active-index", String(total - 1));
+  await page.waitForTimeout(700);
+  // Two quick swipes: the second waits for the pause after the first.
+  await page.getByTestId("crate-next").click();
+  await page.getByTestId("crate-next").click();
+  await expect(crate).toHaveAttribute("data-active-index", "0");
+  await expect(crate).toHaveAttribute("data-active-index", "1");
+  // PLAY puts the front record's first playable track on the deck and starts it.
+  await page.getByTestId("crate-play").click();
+  await expect(page.getByTestId("crate-play")).toHaveText(/PAUSE/, { timeout: 15_000 });
+  await expect(page.getByTestId("start-stop")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("crate-play").click();
+  await expect(page.getByTestId("start-stop")).toHaveAttribute("aria-pressed", "false");
 });
 
 test("record removal restores the unloaded state (UI-13)", async ({ page }) => {

@@ -14,7 +14,7 @@ export default function AuthPage() {
     return (
       <EmptyState
         title="Accounts aren’t configured"
-        body={`CR4TES accounts need a Supabase project (see README → Live mode). ${getMode() === "demo" ? "In demo mode your collection is saved on this device instead — nothing is lost." : ""}`}
+        body={`CR4TES accounts need a Supabase project (see README → Live mode). ${getMode() === "demo" ? "Your collection is saved on this device instead — nothing is lost." : ""}`}
       >
         <Link className="btn" href="/collection">
           Open collection

@@ -12,6 +12,7 @@ import { formatWeekRange } from "@/features/discovery/week";
 import { normaliseCatalogueNumber, stableHash } from "@/features/metadata/normalise";
 import { CLASSIFICATION_LABEL } from "@/features/metadata/classify";
 import type { MediaAsset } from "@/types/domain";
+import { pieceFor } from "./demo/pieces";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const FIX = path.join(ROOT, "fixtures/demo");
@@ -42,6 +43,27 @@ async function main() {
     rec.bpm = wr.playable!.bpm;
     rec.durationMs = wr.tracks[0]!.durationMs;
     assets.push({ id: `asset_audio_${wr.playable!.style}`, kind: "audio", path: audioPath, provenance: "Synthesised for CR4TES by scripts/generate-audio.ts (original composition, no samples)", rights: "Original work created for this project; CC0-1.0 dedication", permittedUses: ["demo-playback", "testing"], generator: "scripts/generate-audio.ts" });
+  }
+
+  // The first ten releases in the current week's crate get an original piece each as their lead track
+  // (scripts/demo/pieces.ts), replacing any style audio linked above.
+  const currentWeek = pipeline.weeks[pipeline.weeks.length - 1];
+  const used = new Set<string>();
+  for (const item of [...(currentWeek?.crate.items ?? [])].sort((a, b) => a.displayRank - b.displayRank).slice(0, 10)) {
+    const rel = cat.releases.get(item.releaseId);
+    const lead = rel && cat.tracksFor(rel.id)[0];
+    const rec = lead && cat.recordings.get(lead.recordingId);
+    if (!rel || !rec) throw new Error(`crate item ${item.releaseId} has no lead recording`);
+    const piece = pieceFor(rel.genreIds, used);
+    used.add(piece.id);
+    const prev = rec.audioAsset;
+    const audioPath = `/demo-audio/${piece.id}.mp3`;
+    rec.audioAsset = audioPath;
+    rec.bpm = piece.bpm;
+    rec.durationMs = piece.durationMs;
+    const i = assets.findIndex((a) => a.path === prev);
+    if (i >= 0) assets.splice(i, 1);
+    assets.push({ id: `asset_audio_${piece.id}`, kind: "audio", path: audioPath, provenance: "Synthesised for CR4TES by scripts/generate-audio.ts (original composition, no samples)", rights: "Original work created for this project; CC0-1.0 dedication", permittedUses: ["demo-playback", "testing"], generator: "scripts/generate-audio.ts" });
   }
 
   // Back sleeves, dominant colours, label styles, artwork provenance.

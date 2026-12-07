@@ -25,12 +25,12 @@ export function AppHeader({ mode }: { mode: "demo" | "live" }) {
         </Link>
         {mode === "demo" ? (
           <Link
-            href="/demo"
+            href="/settings#demo"
             className="tag rounded border border-amber/60 px-1.5 py-0.5 text-amber hover:bg-amber/10"
-            title="Demonstration mode: fictional shops, releases and original audio. Open the demo guide."
+            title="Demo mode: details in Settings"
             data-testid="mode-badge"
           >
-            Demo data
+            Demo
           </Link>
         ) : (
           <span className="tag rounded border border-status/60 px-1.5 py-0.5 text-status" title="Live discovery mode" data-testid="mode-badge">

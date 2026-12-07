@@ -113,7 +113,7 @@ export const useSimulation = create<SimulationState>()(
     (set, get) => ({
       ...initial(),
       signIn: (displayName, email, imported) =>
-        set({ account: { displayName: displayName.trim() || "Demo listener", email: email.trim(), signedInAt: new Date().toISOString() }, sync: { applied: 0, importedOnSignIn: imported, recent: [] } }),
+        set({ account: { displayName: displayName.trim() || "Listener", email: email.trim(), signedInAt: new Date().toISOString() }, sync: { applied: 0, importedOnSignIn: imported, recent: [] } }),
       signOut: () => set({ account: null }),
       recordSync: (ops) => set((s) => ({ sync: { ...s.sync, applied: s.sync.applied + ops.length, recent: [...ops.reverse(), ...s.sync.recent].slice(0, 20) } })),
       connectMusic: (displayName) => set({ music: { connected: true, connectedAt: new Date().toISOString(), displayName } }),

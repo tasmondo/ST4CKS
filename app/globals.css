@@ -283,27 +283,6 @@ body {
   margin-top: -0.11cqw;
   background: #cd764b;
 }
-.cue-lever {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 1cqw;
-}
-.cue-knob {
-  width: 70%;
-  height: 34%;
-  border-radius: 0.5cqw;
-  background: linear-gradient(180deg, #e0e3e5, #8f9598);
-  box-shadow: 0 0.2cqw 0.35cqw #000;
-  transition: transform 220ms ease;
-}
-.cue-up {
-  transform: translateY(-55%);
-}
-.cue-down {
-  transform: translateY(55%);
-}
-
 /* ---------------- Crate ---------------- */
 .crate-stage {
   perspective: 1400px;
@@ -351,8 +330,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .record-wrap,
-  .cue-knob {
+  .record-wrap {
     transition: none !important;
   }
 }

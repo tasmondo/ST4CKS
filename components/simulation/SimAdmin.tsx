@@ -7,7 +7,6 @@
  */
 import { useState } from "react";
 import { useSimulation, type SimRun } from "@/stores/simulation";
-import { SimulatedBadge } from "./SimulatedBadge";
 import type { DemoIngestionSummary } from "@/features/ingestion/demo-core";
 
 const pill = (tone: "ok" | "warn" | "bad" | "muted") =>
@@ -23,7 +22,7 @@ export function SimSourceEnabled({ id, enabled }: { id: string; enabled: boolean
       <button type="button" className="text-xs text-alloy underline hover:text-sleeve" onClick={() => set(id, value === enabled ? !value : null)} data-testid={`sim-source-toggle-${id}`}>
         {value ? "Disable" : "Enable"}
       </button>
-      {override !== undefined && override !== enabled && <span className="text-[11px] text-[#b9a3e3]">changed (simulated)</span>}
+      {override !== undefined && override !== enabled && <span className="text-[11px] text-[#b9a3e3]">changed in this browser</span>}
     </div>
   );
 }
@@ -57,7 +56,7 @@ export function SimReviewSummary({ total }: { total: number }) {
   const n = useSimulation((s) => Object.keys(s.admin.review).length);
   return (
     <p className="mb-3 flex flex-wrap items-center gap-2 text-ink-muted">
-      <SimulatedBadge /> {total - n} open · {n} decided in this browser. Decisions are not written anywhere.
+      {total - n} open · {n} decided in this browser. Decisions are not written anywhere.
     </p>
   );
 }
@@ -98,7 +97,7 @@ export function SimIngestPanel({ run: runner = runOnServer, where = "server" }: 
       };
       addRun(r);
     } catch {
-      setError("The demo ingestion run failed. Please try again.");
+      setError("The ingestion run failed. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -108,13 +107,12 @@ export function SimIngestPanel({ run: runner = runOnServer, where = "server" }: 
     <section className="bench mb-5 rounded-xl border border-[#3d3452] p-4" data-testid="sim-ingest">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-base font-semibold">Run ingestion now</h2>
-        <SimulatedBadge />
         <button type="button" className="btn btn-sm btn-amber ml-auto" onClick={run} disabled={busy} data-testid="sim-ingest-run">
           {busy ? "Running…" : "Run ingestion"}
         </button>
       </div>
       <p className="mt-1 text-xs text-ink-muted">
-        Runs the real adapters and pipeline over the fictional fixture sources, with your source toggles ({Object.keys(overrides).length} changed). Nothing is fetched from the network and nothing is saved{where === "server" ? " on the server" : ""}.
+        Runs the real adapters and pipeline over the fixture sources, with your source toggles ({Object.keys(overrides).length} changed). Nothing is fetched from the network and nothing is saved{where === "server" ? " on the server" : ""}.
       </p>
       {error && (
         <p role="alert" className="mt-2 text-sm text-[#e59a85]">
@@ -138,7 +136,7 @@ export function SimIngestPanel({ run: runner = runOnServer, where = "server" }: 
       )}
       {runs.length > 0 && (
         <details className="mt-3 text-xs">
-          <summary className="cursor-pointer text-alloy">Simulated run history ({runs.length})</summary>
+          <summary className="cursor-pointer text-alloy">Run history in this browser ({runs.length})</summary>
           <ul className="mt-1 space-y-0.5 font-mono text-ink-muted">
             {runs.map((r) => (
               <li key={r.id}>
@@ -159,12 +157,11 @@ export function SimPublishPanel({ weekId, releaseCount }: { weekId: string; rele
   const current = publishes[0]?.version ?? 1;
   return (
     <section className="bench mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#3d3452] p-3" data-testid="sim-publish">
-      <SimulatedBadge />
       <span className="text-sm">
         {weekId}: current version <strong data-testid="sim-publish-version">v{current}</strong> · {releaseCount} releases
       </span>
       <button type="button" className="btn btn-sm ml-auto" onClick={() => publish(weekId, releaseCount)} data-testid="sim-publish-run">
-        Republish (simulated)
+        Republish
       </button>
       <p className="w-full text-xs text-ink-muted">Republishing atomically replaces the current version (one current crate per week). Here it only increments a counter in this browser; the public crate doesn&rsquo;t change.</p>
     </section>

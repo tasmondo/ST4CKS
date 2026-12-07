@@ -16,7 +16,7 @@ Next.js 16 App Router + React 19 + TypeScript (strict), Tailwind 4, R3F / Three.
 ## Rules
 
 - **Honesty about integrations.** Never present demo or simulated data as live. Integration state comes only from `getIntegrationStatus()` in `lib/config/env.ts`. Don't add `verified_live` without real verification.
-- **Simulated services** (`docs/demo.md`) are gated by `getSimulation()`, which is all-off in live mode. They run only in the browser, call nothing external, and every surface that uses one shows `SimulatedBadge`. Don't change the real integrations' states to make a simulation look live.
+- **Simulated services** (`docs/demo.md`) are gated by `getSimulation()`, which is all-off in live mode. They run only in the browser and call nothing external. Outside Settings, the only demo labelling is the header's "Demo" badge, which links to the demo section of Settings (`DemoSection`). Settings lists every simulated service, marks it with `SimulatedBadge`, and keeps the full disclosure; an e2e test checks that no other page says "demo", "simulated" or "fictional". Don't change the real integrations' states to make a simulation look live.
 - **Secrets.** Server-only env vars are read only in modules that `import "server-only"`. Never prefix a secret with `NEXT_PUBLIC_`. Never log tokens; use `redactSecrets`.
 - **Spotify never drives the turntable.** The deck animates only from the HTML media element (`lib/playback/engine.ts`). Keep `ENABLE_SPOTIFY_TURNTABLE_SYNC` false.
 - **No scraping or circumvention.** Instagram only via the official Graph API adapter. Fetch live sources only through `safeFetch`.

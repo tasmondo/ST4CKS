@@ -56,7 +56,7 @@ export function getAudio(): HTMLAudioElement | null {
       // Configured completion behaviour: stop and return the arm to rest.
       usePlayback.getState().setDeck({ cueRaised: false });
     });
-    on("error", () => sync({ isPlaying: false, isBuffering: false, error: "This demonstration recording could not be played. Check your connection and try again." }));
+    on("error", () => sync({ isPlaying: false, isBuffering: false, error: "This recording could not be played. Check your connection and try again." }));
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") sync();
     });
@@ -124,7 +124,7 @@ export async function play(): Promise<void> {
     const name = e instanceof DOMException ? e.name : "";
     usePlayback.getState().setPlayback({
       isPlaying: false,
-      error: name === "NotAllowedError" ? "Your browser blocked playback. Press Start again to play." : "Playback failed. Try again, or choose another demonstration track.",
+      error: name === "NotAllowedError" ? "Your browser blocked playback. Press Start again to play." : "Playback failed. Try again, or choose another track.",
     });
   }
 }

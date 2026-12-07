@@ -23,8 +23,8 @@ export function DemoGuide({ account, musicService, admin }: { account: boolean; 
   const [resetDone, setResetDone] = useState(false);
 
   const steps: Step[] = [
-    { id: "browse", title: "Dig through this week's crate", body: "Drag, scroll or use the arrow keys to flip sleeves, then filter by genre or shop. Inspect a sleeve for its tracks, label and the shops that recommended it.", href: "/", cta: "Open Discover" },
-    { id: "play", title: "Play a record on the turntable", body: "Load a record, start the motor, change speed (33⅓/45) and pitch, and drop the needle anywhere. The deck follows the demo audio exactly.", href: "/turntable", cta: "Open the turntable" },
+    { id: "browse", title: "Dig through this week's crate", body: "Swipe, scroll or use the arrow keys to send each sleeve to the back, then filter by genre or shop. INFO shows a record's tracks, label and the shops that recommended it; PLAY puts it on the deck.", href: "/", cta: "Open Discover" },
+    { id: "play", title: "Play a record on the turntable", body: "Load a record, start the motor, ride the pitch fader and drop the needle anywhere. The deck follows the demo audio exactly.", href: "/turntable", cta: "Open the turntable" },
     { id: "save", title: "Save records and tracks", body: "Save from the inspector or the deck. Your collection works offline and exports to CSV or JSON.", href: "/collection", cta: "Open collection", done: saved > 0 },
     { id: "archive", title: "Browse earlier weeks", body: "Every week has its own crate, published Mondays at 09:00 UK time.", href: "/archive", cta: "Open archive" },
   ];
@@ -66,7 +66,7 @@ export function DemoGuide({ account, musicService, admin }: { account: boolean; 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs text-alloy">{String(i + 1).padStart(2, "0")}</span>
-                <h2 className="text-base font-semibold text-sleeve">{s.title}</h2>
+                <h3 className="text-base font-semibold text-sleeve">{s.title}</h3>
                 {s.simulated && <SimulatedBadge />}
                 {s.done && <span className="tag rounded border border-status/50 px-1.5 py-0.5 text-status">Done</span>}
               </div>
@@ -79,9 +79,9 @@ export function DemoGuide({ account, musicService, admin }: { account: boolean; 
         ))}
       </ol>
       <section className="rounded-xl border border-[#4a3a2e] p-4" aria-labelledby="reset-h">
-        <h2 id="reset-h" className="text-base font-semibold">
+        <h3 id="reset-h" className="text-base font-semibold">
           Reset the demo
-        </h2>
+        </h3>
         <p className="mt-1 text-sm text-ink-muted">Clears your saved records, the demo account, the simulated library and admin decisions from this browser. Display settings are kept.</p>
         <button type="button" className="btn btn-sm mt-3" onClick={reset} data-testid="demo-reset">
           Reset demo

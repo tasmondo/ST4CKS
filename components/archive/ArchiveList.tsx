@@ -6,7 +6,7 @@ export function ArchiveList({ archive }: { archive: ArchiveEntry[] }) {
   return (
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Crate archive</h1>
-      <p className="mt-1 text-ink-muted">Every published weekly crate (Monday–Sunday, UK time). Published crates are never altered.</p>
+      <p className="mt-1 text-ink-muted">Every published weekly crate (Monday–Sunday, UK time).</p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="archive-list">
         {archive.map((a) => (
           <li key={a.week.id}>

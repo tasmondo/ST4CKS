@@ -74,7 +74,7 @@ function TrackRow({ release, track }: { release: ReleaseView; track: TrackView }
           <Icon name={active && isPlaying ? "pause" : "play"} filled className="h-4 w-4" />
         </button>
       ) : (
-        <span className="tag w-11 text-center text-[10px] leading-tight text-alloy" title="No demonstration audio exists for this track" data-testid={`no-audio-${track.position}`}>
+        <span className="tag w-11 text-center text-[10px] leading-tight text-alloy" title="No audio exists for this track" data-testid={`no-audio-${track.position}`}>
           No audio
         </span>
       )}
@@ -124,7 +124,7 @@ export function ReleaseDetails({ release, headingLevel = 2, showPageLink = true 
         </div>
 
         <h3 className="tag mt-6 text-alloy">
-          Tracklist · {release.tracks.length} tracks{playable ? ` · ${playable} with demo audio` : " · no demo audio"}
+          Tracklist · {release.tracks.length} tracks{playable ? ` · ${playable} with audio` : " · no audio"}
         </h3>
         <ol className="mt-2 space-y-0.5" aria-label="Tracklist">
           {release.tracks.map((t) => (
@@ -145,7 +145,7 @@ export function ReleaseDetails({ release, headingLevel = 2, showPageLink = true 
               {r.excerpt && <p className="mt-1 line-clamp-2 text-ink-muted">&ldquo;{r.excerpt}&rdquo;</p>}
               <div className="mt-1 text-xs text-alloy">
                 {SOURCE_LABEL[r.sourceKind] ?? r.sourceKind} · seen {formatDate(r.observedAt)}
-                {r.fictional ? " · fictional demo shop" : r.url ? (
+                {r.fictional ? null : r.url ? (
                   <>
                     {" · "}
                     <a href={r.url} target="_blank" rel="noopener noreferrer" className="underline">

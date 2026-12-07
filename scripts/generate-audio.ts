@@ -1,7 +1,8 @@
 /**
  * Original demonstration audio synthesiser.
  *
- * Renders 12 short, original electronic tracks (no samples, no existing
+ * Renders the short, original electronic tracks the demo catalogue links
+ * (genre studies plus the ten crate pieces; no samples, no existing
  * recordings) from code — drum synthesis, filtered oscillators, simple
  * effects — then encodes them to MP3 with ffmpeg. Durations exactly match
  * the catalogue durations of the playable demo recordings.
@@ -9,7 +10,7 @@
  *   npm run demo:audio
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Rng } from "./demo/prng";
 
@@ -417,6 +418,170 @@ function makeStyles(): Record<string, Style> {
         if (s.keys && st === 4 && bar % 4 === 0) tone(c, time, mtof(65), { wave: "sine", dur: sp * 2, g: 0.06, release: 1, send: 1.1, verb: 0.9, pan: 0.3 });
       },
     },
+    ...cratePieces(),
+  };
+}
+
+/* The ten crate pieces (scripts/demo/pieces.ts): original compositions for this week's top ten. */
+function cratePieces(): Record<string, Style> {
+  return {
+    "circuit-glide": {
+      bpm: 128, root: 40, delay: { beats: 0.75, fb: 0.4 }, reverb: 0.9,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 128 / 4;
+        const time = t + st * sp;
+        if (s.drums && P("x.....x...x.....", st)) kick(c, time, 0.95, { f0: 170, f1: 44, decay: 0.3, drive: 2.2 });
+        if (s.drums && st % 8 === 4) noiseHit(c, time, 0.4, { decay: 0.06, cutoff: 2600, mode: "bp", q: 1.4, tone: 220, verb: 0.3 });
+        if (s.full && st % 2 === 0) noiseHit(c, time, 0.07, { decay: 0.012, cutoff: 9500, mode: "hp", pan: st % 4 ? 0.3 : -0.2 });
+        if (s.full && st === 14 && bar % 2) noiseHit(c, time, 0.12, { decay: 0.03, cutoff: 6000, mode: "hp", pan: 0.4, send: 0.5 });
+        const line = [0, 0, 12, 0, 7, 0, 10, 0, 0, 3, 0, 12, 7, 0, 5, 3];
+        if (s.bass && P("x.xxx.x.x.xxx.xx", st)) tone(c, time, mtof(28 + line[st]! + (bar % 4 === 3 ? 5 : 0)), { wave: "square", dur: sp * 0.7, g: 0.14, cutoff: 500 + 1400 * s.energy, envAmt: 1.8, envDecay: 0.05, q: 3 });
+        if (s.keys && P("x..x..x...x..x..", st)) tone(c, time, mtof(64 + [0, 3, 7, 10, 12, 10, 7, 3][(bar * 2 + Math.floor(st / 4)) % 8]!), { wave: "saw", dur: sp * 0.5, g: 0.05, cutoff: 2200, voices: 3, detune: 0.014, send: 0.8, pan: 0.35 });
+        if (s.keys && st === 0 && bar % 8 === 0) tone(c, time, mtof(76), { wave: "sine", dur: sp * 12, g: 0.04, attack: 0.4, release: 1.2, verb: 1, glideFrom: mtof(88), pan: -0.4 });
+      },
+    },
+    "harbour-drive": {
+      bpm: 130, root: 42, delay: { beats: 0.5, fb: 0.38 }, reverb: 1.1,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 130 / 4;
+        const time = t + st * sp;
+        if (s.drums && st % 4 === 0) kick(c, time, 0.95, { f0: 140, f1: 45, decay: 0.38, drive: 1.8 });
+        if (s.full && st % 4 === 2) noiseHit(c, time, 0.2, { decay: 0.09, cutoff: 7500, mode: "hp", pan: 0.15 });
+        if (s.full && st % 8 === 4) clap(c, time, 0.28, -0.1, 0.35);
+        if (s.drums && st % 2 === 1) noiseHit(c, time, 0.03, { decay: 0.008, cutoff: 11000, mode: "hp", pan: -0.35 });
+        // Octave disco bass under a rolling techno pulse.
+        const roots = [0, 0, 5, 3];
+        if (s.bass && st % 2 === 0) tone(c, time, mtof(30 + roots[bar % 4]! + (st % 4 === 2 ? 12 : 0)), { wave: "saw", dur: sp * 0.9, g: 0.13, cutoff: 380 + 900 * s.energy, envAmt: 1.5, envDecay: 0.06, q: 1.6 });
+        if (s.keys && (st === 3 || st === 10)) for (const n of chordAt(54 + roots[bar % 4]!, 0, [0, 2, 4])) tone(c, time, mtof(n), { wave: "square", dur: sp * 0.6, g: 0.035, cutoff: 1600 + 1200 * s.energy, send: 0.6, pan: 0.25 });
+        if (s.keys && st === 0 && bar % 4 === 2) tone(c, time, mtof(78), { wave: "tri", dur: sp * 6, g: 0.05, release: 0.6, send: 1, verb: 0.5, pan: -0.3 });
+      },
+    },
+    "slow-tide": {
+      bpm: 92, root: 45, swing: 0.12, delay: { beats: 0.75, fb: 0.5 }, reverb: 1.4,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 92 / 4;
+        const time = t + st * sp;
+        if (s.drums && P("x......x..x.....", st)) kick(c, time, 0.8, { f0: 110, f1: 46, decay: 0.32, drive: 1.2 });
+        if (s.drums && st === 8) noiseHit(c, time, 0.32, { decay: 0.1, cutoff: 1800, mode: "bp", q: 0.9, tone: 190, verb: 0.7 });
+        if (s.full && st % 2 === 0) noiseHit(c, time, 0.05 + (st % 4 === 2 ? 0.03 : 0), { decay: 0.02, cutoff: 8000, mode: "hp", pan: 0.25 });
+        const prog = [0, 5, 3, 4];
+        if (s.keys && st === 0) for (const n of chordAt(57, prog[bar % 4]!)) tone(c, time, mtof(n), { wave: "sine", dur: sp * 14, g: 0.05, attack: 0.02, release: 0.8, verb: 0.6, pan: (n % 3) * 0.2 - 0.2 });
+        if (s.bass && P("x.....x...x.....", st)) tone(c, time, mtof(33 + MINOR[prog[bar % 4]!]!), { wave: "sine", dur: sp * 3, g: 0.3, cutoff: 400 });
+        if (s.full && P("..x....x.x....x.", st) && bar % 2) tone(c, time, mtof(69 + [7, 10, 12, 14][st % 4]!), { wave: "tri", dur: sp * 0.8, g: 0.045, release: 0.3, send: 1, pan: -0.35 });
+      },
+    },
+    "acid-lantern": {
+      bpm: 124, root: 43, delay: { beats: 0.375, fb: 0.42 }, reverb: 0.85,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 124 / 4;
+        const time = t + st * sp;
+        if (s.drums && st % 4 === 0) kick(c, time, 0.92, { decay: 0.34, drive: 1.9 });
+        if (s.drums && st % 8 === 4) clap(c, time, 0.3, 0.1);
+        if (s.full && st % 4 === 2) noiseHit(c, time, 0.16, { decay: 0.06, cutoff: 7000, mode: "hp", pan: -0.2 });
+        if (s.full && P("x.xx", st)) noiseHit(c, time, 0.03, { decay: 0.01, cutoff: 10000, mode: "hp", pan: 0.3 });
+        const seq = [0, 0, 7, 0, 12, 10, 0, 3, 0, 15, 0, 7, 10, 12, 0, 5];
+        const slide = [0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0];
+        const wobble = 0.5 + 0.5 * Math.sin((bar / 6) * Math.PI + 1);
+        if (s.bass && P("xx.xxx.xx.xxx.xx", st)) tone(c, time, mtof(31 + seq[st]!), { wave: bar % 8 < 4 ? "saw" : "square", dur: sp * (slide[st] ? 1.05 : 0.6), g: 0.15, cutoff: 200 + 2600 * wobble * s.energy, envAmt: 3, envDecay: 0.06, q: 6.5, glideFrom: slide[st] ? mtof(31 + seq[(st + 15) % 16]!) : undefined, send: 0.25 });
+        if (s.keys && st === 0 && bar % 4 === 0) for (const n of [55, 58, 62]) tone(c, time, mtof(n), { wave: "saw", dur: sp * 16, g: 0.025, attack: 0.6, release: 1, cutoff: 900, voices: 2, verb: 0.7 });
+      },
+    },
+    "organ-bassline": {
+      bpm: 136, root: 41, delay: { beats: 0.75, fb: 0.3 }, reverb: 0.8,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 136 / 4;
+        const time = t + st * sp;
+        if (s.drums && st % 4 === 0) kick(c, time, 0.9, { f0: 155, f1: 50, decay: 0.26, drive: 1.6 });
+        if (s.drums && st % 8 === 4) noiseHit(c, time, 0.36, { decay: 0.07, cutoff: 3000, mode: "bp", q: 1, tone: 240 });
+        if (s.full && st % 4 === 2) noiseHit(c, time, 0.22, { decay: 0.05, cutoff: 8500, mode: "hp", pan: 0.2 });
+        if (s.full && st % 2 === 1) noiseHit(c, time, 0.04, { decay: 0.012, cutoff: 9000, mode: "bp", q: 2, pan: -0.3 });
+        // Wobbling organ-style bassline, two-bar phrase.
+        const phrase = bar % 2 ? [0, 0, 3, 0, 5, 0, 3, 7] : [0, 0, 12, 0, 10, 0, 7, 5];
+        if (s.bass && st % 2 === 0) tone(c, time, mtof(29 + phrase[st / 2]!), { wave: "square", dur: sp * 1.6, g: 0.13, cutoff: 300 + 1000 * s.energy, lfoRate: 136 / 60 * 2, lfoDepth: 1.6, q: 2.2, voices: 2, detune: 0.006 });
+        if (s.keys && (st === 2 || st === 7 || st === 12)) for (const n of chordAt(53, bar % 4 === 3 ? 5 : 0, [0, 2, 4])) tone(c, time, mtof(n), { wave: "tri", dur: sp * 0.7, g: 0.045, cutoff: 3000, send: 0.4, pan: 0.3 });
+      },
+    },
+    breakneck: {
+      bpm: 170, root: 43, delay: { beats: 0.75, fb: 0.35 }, reverb: 1.2,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 170 / 4;
+        const time = t + st * sp;
+        // A chopped, two-bar break pattern built from synthesised hits.
+        const kicks = bar % 2 ? "x.....x...x....." : "x.x.......x.....";
+        const snares = bar % 2 ? "....x..x.x..x..x" : "....x.......x...";
+        if (s.drums && P(kicks, st)) kick(c, time, 0.85, { f0: 180, f1: 55, decay: 0.2, drive: 1.5 });
+        if (s.drums && P(snares, st)) noiseHit(c, time, st % 4 === 0 ? 0.42 : 0.2, { decay: 0.07, cutoff: 3200, mode: "bp", q: 0.8, tone: 210, verb: 0.25 });
+        if (s.full && st % 2 === 0) noiseHit(c, time, 0.05, { decay: 0.015, cutoff: 9500, mode: "hp", pan: 0.3 });
+        if (s.full && st === 2 && bar % 4 === 3) noiseHit(c, time, 0.12, { decay: 0.25, cutoff: 7000, mode: "hp", pan: -0.4, verb: 0.5 });
+        const notes = [0, 0, -2, 3];
+        if (s.bass && st === 0) tone(c, time, mtof(31 + notes[Math.floor(bar / 2) % 4]!), { wave: "saw", dur: sp * 15, g: 0.12, voices: 2, detune: 0.018, cutoff: 260 + 500 * s.energy, lfoRate: 0.7, lfoDepth: 0.6 });
+        if (s.keys && st === 0 && bar % 2 === 0) for (const n of chordAt(57, [0, 5, 3, 6][Math.floor(bar / 2) % 4]!, [0, 2, 4])) tone(c, time, mtof(n), { wave: "sine", dur: sp * 28, g: 0.035, attack: 0.5, release: 1.4, verb: 1, pan: (n % 2) * 0.5 - 0.25 });
+      },
+    },
+    "halfstep-fog": {
+      bpm: 140, root: 40, delay: { beats: 0.5, fb: 0.5 }, reverb: 1.6,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 140 / 4;
+        const time = t + st * sp;
+        if (s.drums && (st === 0 || (bar % 4 === 3 && st === 14))) kick(c, time, 1, { f0: 140, f1: 40, decay: 0.5, drive: 1.4 });
+        if (s.drums && st === 8) clap(c, time, 0.45, 0, 0.6);
+        if (s.full && P("x.x.x.xxx.x.x.x.", st)) noiseHit(c, time, 0.045, { decay: 0.01, cutoff: 10000, mode: "hp", pan: -0.3 });
+        if (s.full && st === 11) noiseHit(c, time, 0.08, { decay: 0.12, cutoff: 1200, mode: "bp", q: 3, tone: 330, send: 0.6, pan: 0.4 });
+        const roots = [0, 0, 3, -2];
+        if (s.bass && (st === 0 || st === 6)) tone(c, time, mtof(28 + roots[bar % 4]!), { wave: "sine", dur: sp * (st === 0 ? 5 : 8), g: 0.38, cutoff: 260 });
+        if (s.bass && s.energy > 0.7 && st === 6 && bar % 2) tone(c, time, mtof(40 + roots[bar % 4]!), { wave: "saw", dur: sp * 8, g: 0.08, cutoff: 500, lfoRate: 140 / 60 * 3, lfoDepth: 3, q: 4 });
+        if (s.keys && st === 0 && bar % 2 === 0) tone(c, time, mtof(64 + [0, 3, 7, 5][(bar / 2) % 4]!), { wave: "tri", dur: sp * 3, g: 0.05, release: 0.8, send: 1.2, verb: 0.6, pan: 0.35 });
+      },
+    },
+    "shiver-funk": {
+      bpm: 130, root: 44, swing: 0.1, delay: { beats: 0.75, fb: 0.35 }, reverb: 1,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 130 / 4;
+        const time = t + st * sp;
+        if (s.drums && P("x...x...x...x..x", st)) kick(c, time, 0.85, { f0: 130, f1: 52, decay: 0.24, drive: 1.3 });
+        if (s.drums && st % 8 === 4) noiseHit(c, time, 0.28, { decay: 0.05, cutoff: 4500, mode: "bp", q: 1.5, tone: 300 });
+        // Syncopated tuned percussion.
+        if (s.full && P("..x..x.x...x.x..", st)) noiseHit(c, time, 0.2, { decay: 0.04, cutoff: 900, mode: "bp", q: 5, tone: [180, 240, 320][st % 3], pan: ((st % 5) - 2) * 0.2 });
+        if (s.full && st % 2 === 0) noiseHit(c, time, 0.04, { decay: 0.008, cutoff: 9000, mode: "hp", pan: 0.35 });
+        if (s.full && st === 15 && bar % 2) noiseHit(c, time, 0.12, { decay: 0.02, cutoff: 3000, mode: "bp", q: 2, tone: 600, send: 0.6 });
+        if (s.bass && P("x..x..x...x.x...", st)) tone(c, time, mtof(32 + [0, 0, 7, 0, 10][st % 5]!), { wave: "sine", dur: sp * 1.2, g: 0.3, cutoff: 500 });
+        if (s.keys && (st === 6 || st === 14) && bar % 2 === 0) for (const n of chordAt(56, [0, 3][Math.floor(bar / 2) % 2]!, [0, 2, 4, 6])) tone(c, time, mtof(n), { wave: "square", dur: sp * 0.4, g: 0.03, cutoff: 2000, envAmt: 1.5, envDecay: 0.04, send: 0.7, pan: -0.2 });
+      },
+    },
+    "garden-house": {
+      bpm: 123, root: 45, swing: 0.06, delay: { beats: 0.75, fb: 0.4 }, reverb: 1.1,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 123 / 4;
+        const time = t + st * sp;
+        if (s.drums && st % 4 === 0) kick(c, time, 0.9, { f0: 145, f1: 47, decay: 0.36, drive: 1.5 });
+        if (s.drums && st % 8 === 4) clap(c, time, 0.3, 0.05, 0.4);
+        if (s.full && st % 4 === 2) noiseHit(c, time, 0.2, { decay: 0.1, cutoff: 7000, mode: "hp", pan: 0.2 });
+        if (s.full && P("x.xxx.xx", st)) noiseHit(c, time, 0.025, { decay: 0.008, cutoff: 11000, mode: "hp", pan: -0.25 });
+        // Piano-like stabs: a bright attack (square) over a soft body (triangle).
+        const prog = [0, 3, 5, 4];
+        const chord = chordAt(57, prog[bar % 4]!);
+        if (s.keys && P("x..x..x.....x...", st)) for (const n of chord) {
+          tone(c, time, mtof(n), { wave: "tri", dur: sp * 1.4, g: 0.04, release: 0.3, send: 0.4, pan: 0.15 });
+          tone(c, time, mtof(n + 12), { wave: "square", dur: sp * 0.15, g: 0.012, cutoff: 3500, envAmt: 2, envDecay: 0.02 });
+        }
+        if (s.bass && P("x.....x...x..x..", st)) tone(c, time, mtof(33 + MINOR[prog[bar % 4]!]!), { wave: "tri", dur: sp * 1.5, g: 0.3, cutoff: 600 });
+        if (s.full && s.energy > 0.8 && st === 8 && bar % 4 === 1) tone(c, time, mtof(81), { wave: "sine", dur: sp * 4, g: 0.04, release: 1, verb: 0.9, send: 0.6, pan: -0.4 });
+      },
+    },
+    lowlight: {
+      bpm: 84, root: 38, delay: { beats: 1.5, fb: 0.55 }, reverb: 1.8,
+      render(c, bar, t, st, s) {
+        const sp = 60 / 84 / 4;
+        const time = t + st * sp;
+        if (s.drums && (st === 0 || st === 11)) kick(c, time, 0.6, { f0: 100, f1: 44, decay: 0.4, drive: 1 });
+        if (s.drums && st === 8) noiseHit(c, time, 0.18, { decay: 0.16, cutoff: 1500, mode: "bp", q: 0.7, tone: 170, verb: 1 });
+        if (s.full && st % 4 === 2) noiseHit(c, time, 0.035, { decay: 0.03, cutoff: 7000, mode: "hp", pan: 0.3, send: 0.3 });
+        const prog = [0, 2, 5, 3];
+        if (s.keys && st === 0 && bar % 2 === 0) for (const n of chordAt(50, prog[(bar / 2) % 4]!)) tone(c, time, mtof(n + 12), { wave: "saw", dur: sp * 30, g: 0.018, attack: 1.2, release: 2, cutoff: 1100, voices: 3, detune: 0.01, verb: 1.1, pan: (n % 4) * 0.2 - 0.3 });
+        if (s.bass && st === 0) tone(c, time, mtof(26 + MINOR[prog[Math.floor(bar / 2) % 4]!]!), { wave: "sine", dur: sp * 14, g: 0.26, attack: 0.05, release: 0.5 });
+        if (s.full && P("x.....x.....x...", st) && bar % 4 !== 3) tone(c, time, mtof(74 + [0, 3, 5, 7, 10, 7][(bar + st) % 6]!), { wave: "tri", dur: sp * 1.6, g: 0.04, release: 0.6, send: 1.2, pan: 0.4 });
+      },
+    },
   };
 }
 
@@ -498,10 +663,13 @@ function main() {
   const playable = catalog.recordings.filter((r) => r.audioAsset);
   mkdirSync(OUT, { recursive: true });
   mkdirSync(TMP, { recursive: true });
-  const only = process.argv[2];
+  // Optional style ids to render (default: all). Files no recording references are removed.
+  const only = new Set(process.argv.slice(2));
+  const wanted = new Set(playable.map((r) => path.basename(r.audioAsset!)));
+  for (const f of readdirSync(OUT)) if (f.endsWith(".mp3") && !wanted.has(f)) rmSync(path.join(OUT, f));
   playable.forEach((rec, i) => {
     const style = path.basename(rec.audioAsset!, ".mp3");
-    if (only && style !== only) return;
+    if (only.size && !only.has(style)) return;
     const dur = (rec.durationMs ?? 100000) / 1000;
     const t = Date.now();
     const mix = renderTrack(style, dur, 1000 + i);

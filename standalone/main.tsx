@@ -1,9 +1,10 @@
 /**
- * Standalone CR4TES demo: the real app components, bundled for the browser
- * with no server. Catalogue views and admin data are precomputed at build
+ * Standalone CR4TES build (demo mode): the real app components, bundled for
+ * the browser with no server. Catalogue views and admin data are precomputed at build
  * time (scripts/build-standalone.ts) from the demo repository; "Run
  * ingestion" runs the real adapters and pipeline here, over bundled fixtures.
- * Demo mode only: nothing is live, and simulated services are labelled.
+ * Demo mode only: nothing is live. The header's "Demo" label links to
+ * Settings, which lists the simulated services.
  */
 import { Component, StrictMode, useEffect, useMemo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -23,7 +24,6 @@ import { CollectionView } from "@/components/collection/CollectionView";
 import { SettingsScreen } from "@/components/ui/SettingsScreen";
 import { SimAccountView } from "@/components/simulation/SimAccountView";
 import { AdminScreens } from "@/components/admin/AdminScreens";
-import { DemoGuidePage } from "@/components/simulation/DemoGuidePage";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useCollection } from "@/stores/collection";
 import { parseHash, pendingFragment, setPendingFragment, useHash, type Route } from "./routes";
@@ -62,9 +62,8 @@ const TITLES: Record<Route["view"], string> = {
   turntable: "Turntable",
   collection: "Collection",
   settings: "Settings",
-  account: "Demo account",
+  account: "Account",
   admin: "Admin",
-  demo: "Demo guide",
   "not-found": "Not found",
 };
 
@@ -75,7 +74,7 @@ function View({ route, data }: { route: Route; data: StandaloneData }) {
     case "crate": {
       const weekId = route.view === "discover" ? data.currentWeekId : route.week!;
       const crate = data.crates[weekId];
-      if (!crate) return <EmptyState title="Crate not found" body="There is no crate for that week in this demo." />;
+      if (!crate) return <EmptyState title="Crate not found" body="There is no crate for that week." />;
       const i = sorted.findIndex((a) => a.week.id === weekId);
       const prev = sorted[i - 1]?.week.id ?? null;
       const nextEntry = sorted[i + 1];
@@ -87,7 +86,7 @@ function View({ route, data }: { route: Route; data: StandaloneData }) {
       return <ArchiveList archive={data.archive} />;
     case "release": {
       const r = data.releases[route.releaseId!];
-      return r ? <ReleasePage release={r} /> : <EmptyState title="Release not found" body="That release isn't in this demo." />;
+      return r ? <ReleasePage release={r} /> : <EmptyState title="Release not found" body="That release isn't in the catalogue." />;
     }
     case "turntable":
       return <TurntablePage />;
@@ -99,10 +98,8 @@ function View({ route, data }: { route: Route; data: StandaloneData }) {
       return <SimAccountView />;
     case "admin":
       return <AdminScreens tab={route.tab} week={route.week} sim={data.simulation.admin} demoBanner data={data.admin} ingest={{ run: runIngestionInBrowser, where: "browser" }} />;
-    case "demo":
-      return <DemoGuidePage sim={data.simulation} standalone />;
     default:
-      return <EmptyState title="Page not found" body="That page doesn't exist in this demo." />;
+      return <EmptyState title="Page not found" body="That page doesn't exist." />;
   }
 }
 
@@ -115,7 +112,7 @@ class Boundary extends Component<{ children: ReactNode; resetKey: string }, { er
     if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null });
   }
   render() {
-    if (this.state.error) return <EmptyState title="This view failed to load" body="Try another page, or reload the demo." />;
+    if (this.state.error) return <EmptyState title="This view failed to load" body="Try another page, or reload." />;
     return this.props.children;
   }
 }
@@ -128,8 +125,8 @@ function App({ data }: { data: StandaloneData }) {
     void hydrate();
   }, [hydrate]);
   useEffect(() => {
-    document.title = `${TITLES[route.view]} · CR4TES demo`;
-    const f = pendingFragment;
+    document.title = `${TITLES[route.view]} · CR4TES`;
+    const f = pendingFragment ?? (hash === "#demo-guide" ? "demo" : null);
     setPendingFragment(null);
     // Wait a frame so the new view is in the DOM before scrolling.
     requestAnimationFrame(() => {
@@ -189,7 +186,7 @@ async function boot() {
       </StrictMode>,
     );
   } catch {
-    if (status) status.textContent = "The demo couldn't load its catalogue. Reload the page to try again.";
+    if (status) status.textContent = "CR4TES couldn't load its catalogue. Reload the page to try again.";
   }
 }
 

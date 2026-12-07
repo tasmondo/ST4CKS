@@ -26,10 +26,10 @@ export function TurntablePage() {
           <div className="bench rounded-xl p-4 text-sm text-ink-muted">
             <h2 className="tag text-alloy">Controls</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Start/Stop plays or pauses the demonstration recording; the platter spins up and brakes like a direct-drive motor.</li>
-              <li>Cue raises or lowers the tonearm. The arm position follows the track&rsquo;s progress across the record.</li>
-              <li>Pitch: drag the fader, or focus it and use ↑/↓ (0.1%), Shift+↑/↓ (1%), Home/End. The reset button returns exactly to 0.0%.</li>
-              <li>33 / 45 change the visual platter speed only.</li>
+              <li>Start/Stop plays or pauses the record; the platter spins up and brakes like a direct-drive motor, and the tonearm lowers onto the record when it starts and lifts, holding its place, when it stops.</li>
+              <li>The arm position follows the track&rsquo;s progress across the record.</li>
+              <li>The platter turns at 33⅓ RPM.</li>
+              <li>Pitch: drag the fader, or focus it and use ↑/↓ (0.1%), Shift+↑/↓ (1%), Home/End. The reset button returns exactly to 0.0%. With varispeed on (Settings), pitch also changes the playback speed.</li>
             </ul>
           </div>
         </div>

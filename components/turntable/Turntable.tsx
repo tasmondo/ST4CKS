@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePlayback } from "@/stores/playback";
 import { useSettings } from "@/stores/settings";
 import { useMotionPreference, useResolvedQuality } from "@/lib/hooks/preferences";
-import { getAudio, markLoaded, setCue, togglePlay } from "@/lib/playback/engine";
+import { getAudio, markLoaded, togglePlay } from "@/lib/playback/engine";
 import {
   angleForProgress,
   CENTER,
@@ -216,7 +216,7 @@ export function Turntable({ size = "normal" }: { size?: "normal" | "large" }) {
         disabled={!canPlay}
         aria-pressed={isPlaying}
         data-testid="start-stop"
-        title={canPlay ? (isPlaying ? "Stop" : "Start") : "Load a playable demonstration track to start"}
+        title={canPlay ? (isPlaying ? "Stop" : "Start") : "Load a playable track to start"}
       >
         <span className="sr-only">{isPlaying ? "Stop playback" : "Start playback"}</span>
         <span aria-hidden="true" className="start-stop-face">
@@ -224,7 +224,7 @@ export function Turntable({ size = "normal" }: { size?: "normal" | "large" }) {
         </span>
       </button>
 
-      {([[RPM_33, "33⅓", 270], [RPM_45, "45", 334]] as const).map(([rpm, label, x]) => (
+      {([[RPM_33, "33⅓", 270]] as const).map(([rpm, label, x]) => (
         <button
           key={label}
           type="button"
@@ -232,7 +232,7 @@ export function Turntable({ size = "normal" }: { size?: "normal" | "large" }) {
           style={{ left: pct(x - 27, DECK_W), top: pct(753, DECK_H), width: pct(54, DECK_W), height: pct(26, DECK_H) }}
           aria-pressed={deck.baseRpm === rpm}
           aria-label={`${label} RPM visual platter speed`}
-          data-testid={`speed-${label === "45" ? "45" : "33"}`}
+          data-testid="speed-33"
           onClick={() => setDeck({ baseRpm: rpm })}
         >
           <span aria-hidden="true" className="speed-face">
@@ -241,19 +241,6 @@ export function Turntable({ size = "normal" }: { size?: "normal" | "large" }) {
           </span>
         </button>
       ))}
-
-      {/* Cue lever: raise/lower arm (pause / resume) */}
-      <button
-        type="button"
-        className="deck-focus cue-lever absolute"
-        style={{ left: pct(864, DECK_W), top: pct(590, DECK_H), width: pct(30, DECK_W), height: pct(56, DECK_H) }}
-        onClick={() => setCue(isPlaying)}
-        disabled={!canPlay}
-        aria-label={isPlaying ? "Cue: raise tonearm (pause)" : "Cue: lower tonearm (play)"}
-        data-testid="cue-lever"
-      >
-        <span aria-hidden="true" className={`cue-knob ${isPlaying ? "cue-down" : "cue-up"}`} />
-      </button>
 
       {/* Pitch reset + readout */}
       <button
@@ -271,11 +258,6 @@ export function Turntable({ size = "normal" }: { size?: "normal" | "large" }) {
         {Math.abs(deck.pitch).toFixed(1)}%
       </div>
       <PitchFader value={deck.pitch} onChange={setPitch} top={(460 / DECK_H) * 100} height={(272 / DECK_H) * 100} left={(914 / DECK_W) * 100} width={(32 / DECK_W) * 100} />
-
-      {/* Power / readiness indicator */}
-      <div className="absolute flex items-center gap-[0.6cqw]" style={{ left: pct(186, DECK_W), top: pct(744, DECK_H) }} aria-hidden="true">
-        <span className={`led led-sm ${deck.phase === "loaded" ? (canPlay ? "led-green" : "led-amber") : ""}`} />
-      </div>
 
       <p className="sr-only" aria-live="polite">
         {playback.error ?? (deck.phase === "loaded" && deck.track && !deck.track.playable ? "This track has no playable audio in this mode." : "")}

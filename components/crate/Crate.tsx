@@ -4,13 +4,17 @@
  * pointer/touch/wheel/keyboard browsing, explicit controls and a semantic
  * HTML alternative for assistive technology. Browsing state lives in the
  * crate store, so it survives inspection, navigation and renderer changes.
+ * The crate is cyclic: a swiped record goes to the back of the stack.
  */
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReleaseView } from "@/types/view";
 import { useCrateRenderer, useMotionPreference } from "@/lib/hooks/preferences";
 import { useCrateStore } from "@/stores/crate";
+import { usePlayback } from "@/stores/playback";
+import { loadTrack, play, togglePlay } from "@/lib/playback/engine";
 import { useCrateMotion } from "./useCrateMotion";
+import { wrapIndex } from "./physics";
 import { CrateCss } from "./CrateCss";
 
 const Crate3D = dynamic(() => import("./Crate3D").then((m) => m.Crate3D), {
@@ -37,41 +41,63 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
   const regionRef = useRef<HTMLDivElement>(null);
   const listId = useId();
 
-  const setIndex = useCallback((i: number) => setPosition(crateKey, Math.max(0, Math.min(releases.length - 1, i))), [crateKey, releases.length, setPosition]);
+  const setIndex = useCallback((i: number) => setPosition(crateKey, wrapIndex(i, releases.length)), [crateKey, releases.length, setPosition]);
   const motion = useCrateMotion(releases.length, activeIndex, setIndex, reducedMotion);
+  const { step, goTo, flush, isLocked } = motion;
 
   const active = releases[activeIndex];
+  // Queued swipes are taken first, so INFO and PLAY always act on the record shown at the front.
+  const frontIndex = useCallback(() => {
+    flush();
+    return Math.min(useCrateStore.getState().positions[crateKey] ?? 0, Math.max(0, releases.length - 1));
+  }, [flush, crateKey, releases.length]);
   const inspect = useCallback((i: number) => {
     const r = releases[i];
     if (r) onInspect(r, i);
   }, [releases, onInspect]);
+  const inspectFront = useCallback(() => inspect(frontIndex()), [inspect, frontIndex]);
+
+  const deckReleaseId = usePlayback((s) => s.deck.release?.id ?? null);
+  const deckTrackId = usePlayback((s) => s.deck.track?.id ?? null);
+  const isPlaying = usePlayback((s) => s.playback.isPlaying);
+  const firstPlayable = active?.tracks.find((t) => t.playable && t.audioUrl) ?? null;
+  const activePlaying = !!active && !!firstPlayable && deckReleaseId === active.id && deckTrackId === firstPlayable.id && isPlaying;
+  const playFront = () => {
+    const r = releases[frontIndex()];
+    const t = r?.tracks.find((x) => x.playable && x.audioUrl);
+    if (!r || !t) return;
+    const s = usePlayback.getState();
+    if (s.deck.release?.id === r.id && s.deck.track?.id === t.id) return void togglePlay();
+    loadTrack(r, t);
+    void play();
+  };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     let handled = true;
     switch (e.key) {
       case "ArrowDown":
       case "ArrowRight":
-        setIndex(activeIndex + 1);
+        step(1);
         break;
       case "ArrowUp":
       case "ArrowLeft":
-        setIndex(activeIndex - 1);
+        step(-1);
         break;
       case "PageDown":
-        setIndex(activeIndex + 5);
+        goTo(activeIndex + 5);
         break;
       case "PageUp":
-        setIndex(activeIndex - 5);
+        goTo(activeIndex - 5);
         break;
       case "Home":
-        setIndex(0);
+        goTo(0);
         break;
       case "End":
-        setIndex(releases.length - 1);
+        goTo(releases.length - 1);
         break;
       case "Enter":
       case " ":
-        inspect(activeIndex);
+        inspectFront();
         break;
       default:
         handled = false;
@@ -85,27 +111,29 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
     if (!el) return;
     let acc = 0;
     const onWheel = (e: WheelEvent) => {
-      if (!el.contains(document.activeElement)) return;
+      if (!el.contains(document.activeElement) || releases.length < 2) return;
       const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      const idx = useCrateStore.getState().positions[crateKey] ?? 0;
-      const atEdge = (delta < 0 && idx <= 0) || (delta > 0 && idx >= releases.length - 1);
-      if (atEdge) return; // let the page scroll at the boundaries
       e.preventDefault();
+      // One record per turn of the wheel; turns during the pause after a swipe are ignored.
+      if (isLocked()) {
+        acc = 0;
+        return;
+      }
       acc += delta;
       if (Math.abs(acc) > 60) {
-        setIndex(idx + Math.sign(acc));
+        step(acc > 0 ? 1 : -1);
         acc = 0;
       }
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [crateKey, releases.length, setIndex]);
+  }, [releases.length, step, isLocked]);
 
   if (!releases.length) {
     return <div className="bench grid min-h-[320px] place-items-center rounded-xl p-8 text-center text-ink-muted">{emptyMessage ?? "This crate is empty."}</div>;
   }
 
-  const rendererProps = { releases, activeIndex, motion, onSelect: setIndex, onActivate: inspect, reducedMotion };
+  const rendererProps = { releases, activeIndex, motion, onSelect: goTo, onActivate: inspect, reducedMotion };
 
   return (
     <section aria-label={label} className="flex flex-col gap-3">
@@ -113,7 +141,7 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
         ref={regionRef}
         tabIndex={0}
         role="listbox"
-        aria-label={`${label}. Use arrow keys to flip through records, Enter to inspect.`}
+        aria-label={`${label}. Use arrow keys to flip through records, Enter for record info.`}
         aria-activedescendant={active ? `${listId}-${activeIndex}` : undefined}
         onKeyDown={onKeyDown}
         onPointerDown={(e) => {
@@ -145,14 +173,33 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-sm" onClick={() => setIndex(activeIndex - 1)} disabled={activeIndex <= 0} data-testid="crate-prev">
-          <span aria-hidden="true">↑</span> Previous
+        <button type="button" className="btn btn-sm font-mono tracking-wider" onClick={() => step(-1)} disabled={releases.length < 2} aria-label="Prev record" data-testid="crate-prev">
+          <span aria-hidden="true">↑</span> PREV
         </button>
-        <button type="button" className="btn btn-sm" onClick={() => setIndex(activeIndex + 1)} disabled={activeIndex >= releases.length - 1} data-testid="crate-next">
-          Next <span aria-hidden="true">↓</span>
+        <button type="button" className="btn btn-sm font-mono tracking-wider" onClick={() => step(1)} disabled={releases.length < 2} aria-label="Next record" data-testid="crate-next">
+          <span aria-hidden="true">↓</span> NEXT
         </button>
-        <button type="button" className="btn btn-sm btn-amber" onClick={() => inspect(activeIndex)} data-testid="crate-inspect">
-          Inspect record
+        <button type="button" className="btn btn-sm btn-amber font-mono tracking-wider" onClick={inspectFront} aria-label="Record info" data-testid="crate-inspect">
+          <span aria-hidden="true">⊕</span> INFO
+        </button>
+        <button
+          type="button"
+          className={`btn btn-sm font-mono tracking-wider ${activePlaying ? "btn-amber" : ""}`}
+          onClick={playFront}
+          disabled={!firstPlayable}
+          aria-label={activePlaying ? "Pause record" : "Play record"}
+          title={firstPlayable ? undefined : "No audio for this record"}
+          data-testid="crate-play"
+        >
+          {activePlaying ? (
+            <>
+              <span aria-hidden="true">❚❚</span> PAUSE
+            </>
+          ) : (
+            <>
+              <span aria-hidden="true">▷</span> PLAY
+            </>
+          )}
         </button>
         <div className="min-w-0 flex-1 truncate text-right text-sm text-ink-muted" aria-live="polite" data-testid="crate-current">
           {active ? (

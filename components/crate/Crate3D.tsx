@@ -10,7 +10,7 @@ import { ContactShadows } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { ReleaseView } from "@/types/view";
-import { sleevePose } from "./physics";
+import { cyclicOffset, sleevePose } from "./physics";
 import type { CrateRendererProps } from "./types";
 
 const S = 0.315; // sleeve size (m)
@@ -119,6 +119,7 @@ function woodTexture(): THREE.Texture {
 interface SleeveProps {
   release: ReleaseView;
   index: number;
+  count: number;
   posRef: React.MutableRefObject<number>;
   detailed: boolean;
   cache: Map<string, THREE.Texture>;
@@ -128,7 +129,7 @@ interface SleeveProps {
 const sleeveGeom = new THREE.BoxGeometry(S, S, T);
 sleeveGeom.translate(0, S / 2, 0);
 
-function Sleeve({ release, index, posRef, detailed, cache, onClick }: SleeveProps) {
+function Sleeve({ release, index, count, posRef, detailed, cache, onClick }: SleeveProps) {
   const group = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
@@ -199,7 +200,7 @@ function Sleeve({ release, index, posRef, detailed, cache, onClick }: SleeveProp
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    const p = sleevePose(index, posRef.current);
+    const p = sleevePose(index, posRef.current, count);
     g.position.set(p.x * S, p.lift * S, -p.depth * DZ);
     g.rotation.set((-p.tilt * Math.PI) / 180, 0, (p.roll * Math.PI) / 180);
   });
@@ -273,8 +274,8 @@ function Scene({ releases, activeIndex, motion, onSelect, onActivate }: CrateRen
     if (i === activeIndex) onActivate(i);
     else onSelect(i);
   };
-  const lo = Math.max(0, activeIndex - DETAIL);
-  const hi = Math.min(releases.length - 1, activeIndex + DETAIL + 4);
+  // Full textures for the front record, the next DETAIL + 4 behind it, and the one last sent to the back (offset −1).
+  const detailedAt = (i: number) => cyclicOffset(i, activeIndex, releases.length) <= DETAIL + 4;
   return (
     <>
       <DemandBridge subscribe={motion.subscribe} />
@@ -296,7 +297,7 @@ function Scene({ releases, activeIndex, motion, onSelect, onActivate }: CrateRen
       <group position={[0, 0, 0]}>
         <CrateBox count={releases.length} />
         {releases.map((r, i) => (
-          <Sleeve key={r.id} release={r} index={i} posRef={motion.pos} detailed={i >= lo && i <= hi} cache={cache} onClick={handle} />
+          <Sleeve key={r.id} release={r} index={i} count={releases.length} posRef={motion.pos} detailed={detailedAt(i)} cache={cache} onClick={handle} />
         ))}
       </group>
       <ContactShadows position={[0, -0.0145, -0.12]} scale={1.4} blur={2.6} far={0.4} opacity={0.75} frames={1} />

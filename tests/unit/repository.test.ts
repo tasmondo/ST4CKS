@@ -28,3 +28,17 @@ describe("live artwork rights", () => {
     expect(displayableArtwork(null)).toBeNull();
   });
 });
+
+describe("original audio for this week's crate", () => {
+  test("each of the first ten releases has its own crate piece as a playable first track, and the files exist", async () => {
+    const { existsSync } = await import("node:fs");
+    const path = await import("node:path");
+    const { CRATE_PIECES } = await import("../../scripts/demo/pieces");
+    const crate = (await new DemoCatalogRepository().getCurrentCrate())!;
+    const first = crate.releases.slice(0, 10).map((r) => r.tracks[0]!);
+    expect(first.every((t) => t.playable && t.audioUrl)).toBe(true);
+    const files = first.map((t) => path.basename(t.audioUrl!, ".mp3"));
+    expect(new Set(files)).toEqual(new Set(CRATE_PIECES.map((p) => p.id)));
+    for (const t of first) expect(existsSync(path.join(process.cwd(), "public", t.audioUrl!))).toBe(true);
+  });
+});

@@ -76,12 +76,6 @@ export function CrateWorkspace({ crate, prevWeek, nextWeek, isCurrent, simulated
         </div>
       </header>
 
-      {crate.origin === "demo" && (
-        <p className="rounded-md border border-[#4a3a2e] bg-[#1e1814] px-3 py-2 text-xs text-[#e6c9b4]" role="note">
-          Demonstration crate: every shop, label, artist and release here is fictional, processed through the real CR4TES discovery pipeline. Audio is original synthesised material.
-        </p>
-      )}
-
       <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Filter the crate">
         <label className="flex items-center gap-2 text-sm text-ink-muted">
           Genre

@@ -1,11 +1,10 @@
-import { notFound } from "next/navigation";
-import { getMode, getSimulation } from "@/lib/config/env";
-import { DemoGuidePage } from "@/components/simulation/DemoGuidePage";
+import { notFound, redirect } from "next/navigation";
+import { getMode } from "@/lib/config/env";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Demo guide" };
 
+/** The demo guide lives in Settings now. */
 export default function DemoPage() {
   if (getMode() !== "demo") notFound();
-  return <DemoGuidePage sim={getSimulation()} />;
+  redirect("/settings#demo");
 }

@@ -23,7 +23,7 @@ npm run build && npm start
 
 | Mode | How to enable | What it does |
 | --- | --- | --- |
-| **Demo** (default) | nothing to configure | Demo shops, the 3-week archive (2026-W47 to W49) and 12 playable original tracks. Collections stay in the browser (IndexedDB). Accounts, the music-service export and admin actions are **simulated** in the browser and labelled "Simulated". Start at `/demo` for a guided tour. See [docs/demo.md](docs/demo.md). |
+| **Demo** (default) | nothing to configure | Demo shops, the 3-week archive (2026-W47 to W49) and 17 playable original tracks, including one for each of the first ten records in the current crate. Collections stay in the browser (IndexedDB). Accounts, the music-service export and admin actions are **simulated** in the browser. The header's "Demo" badge leads to Settings, which lists what is simulated and has a guided tour; no other page carries demo labelling. See [docs/demo.md](docs/demo.md). |
 | **Live Discovery** | `CR4TES_MODE=live`, Supabase keys, `DATABASE_URL`, `ENABLE_LIVE_INGESTION=true`, `CRON_INTERNAL_SECRET`, plus permitted source rows | The live ingestion worker retrieves enabled, permitted sources through the SSRF-guarded fetcher. Supported sources: RSS/Atom, JSON-LD pages, newsletters, CSV and product feeds, and Instagram only through the official Graph API (with `ENABLE_META_INGESTION` and Meta credentials). The worker stores posts, runs the pipeline, writes the catalogue, scores and review items to Postgres, and publishes each closed week's crate after Monday 09:00 London time. Run it from `/api/cron/ingest` or `npm run ingest:live`. **Tested against Postgres with fixture sources; not yet run against real shop sources.** See [docs/discovery-operations.md](docs/discovery-operations.md). |
 | **Connected Playback** | Spotify app credentials, `TOKEN_ENCRYPTION_KEY`, `ENABLE_SPOTIFY_MATCHING` / `ENABLE_SPOTIFY_EXPORT` | Matches tracks to Spotify and exports "CR4TES — Weekly Digs — [range]" playlists to your account. Spotify never drives the turntable (`ENABLE_SPOTIFY_TURNTABLE_SYNC` stays `false`). |
 
@@ -33,14 +33,15 @@ Every setting is listed in [`.env.example`](.env.example). Copy it to `.env.loca
 
 - **Weekly crate:** releases scored by the Release Discovery Score (recency 30, consensus 25, editorial 20, genre 15, metadata 10) with a threshold of 55 and at most 40 per crate. Weeks run Monday to Monday in Europe/London time.
 - **Crate browser:**
-  - WebGL (Three.js / R3F) stack of sleeves with drag, touch, wheel and keyboard browsing.
+  - WebGL (Three.js / R3F) stack of sleeves with drag, touch, wheel and keyboard browsing. The crate is cyclic: each swiped record is lifted out and dropped in at the back, one record per swipe with a brief pause between swipes.
+  - ↑ PREV, ↓ NEXT, ⊕ INFO (the record inspector) and ▷ PLAY (puts the front record's first playable track on the deck) below the crate.
   - CSS 3D fallback for no WebGL, lost context or low quality settings.
   - Hidden list for screen readers.
   - Your position is restored after you inspect a record.
 - **Record inspector:** front and back sleeve flip, tracklist, evidence (which shops posted it and when), save controls.
 - **Turntable:**
-  - 33⅓ (1.8 s per revolution) and 45 RPM; motor start-up and brake.
-  - Pitch −8 to +8 with an exact reset to 0; visual RPM = base × (1 + pitch/100).
+  - 33⅓ RPM (1.8 s per revolution); motor start-up and brake. Start/Stop also lowers and lifts the tonearm.
+  - Pitch −8 to +8 with an exact reset to 0; visual RPM = base × (1 + pitch/100). Varispeed (on by default, in Settings) applies the pitch to the demo audio too.
   - Strobe ring, rotating centre label, and a tonearm that follows playback progress, with seek.
   - Audio comes only from the HTML media element playing demo or permitted preview files.
 - **Collections:** save tracks or releases with partial status ("2 of 4 tracks saved"); search, filter and sort; CSV and JSON export (CSV is safe against formula injection). Works offline, with an outbox that syncs to your account when you're signed in.

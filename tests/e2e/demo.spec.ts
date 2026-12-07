@@ -1,10 +1,22 @@
 /**
  * Simulated full-functionality demo (demo mode, no credentials): demo
  * account with simulated sync, simulated music-service export and
- * idempotent re-export, simulated admin actions, and reset. Every simulated
- * surface must carry a visible "Simulated" badge.
+ * idempotent re-export, simulated admin actions, and reset. Outside
+ * Settings the only demo labelling is the header's "Demo" badge, which
+ * leads to Settings, where the simulated services are listed and badged.
  */
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+/** Visible text of the page outside the header badge. */
+async function pageCopy(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const clone = document.body.cloneNode(true) as HTMLElement;
+    clone.querySelector('[data-testid="mode-badge"]')?.remove();
+    clone.querySelectorAll("script, style, template").forEach((e) => e.remove());
+    const titles = [...clone.querySelectorAll("[title], [aria-label], [placeholder]")].map((e) => [e.getAttribute("title"), e.getAttribute("aria-label"), e.getAttribute("placeholder")].join(" "));
+    return `${clone.innerText ?? clone.textContent} ${titles.join(" ")}`;
+  });
+}
 
 const SHOTS = "test-results/demo";
 
@@ -13,16 +25,16 @@ test("simulated demo: account, export, re-export, admin and reset", async ({ pag
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
-  // Mode badge leads to the guide.
+  // Mode badge leads to the demo section of Settings.
   await page.goto("/");
+  await expect(page.getByTestId("mode-badge")).toHaveText("Demo");
   await page.getByTestId("mode-badge").click();
-  await expect(page).toHaveURL(/\/demo$/);
+  await expect(page).toHaveURL(/\/settings#demo$/);
   await expect(page.getByTestId("demo-steps")).toBeVisible();
   await expect(page.locator('[data-step="account"]')).toHaveAttribute("data-done", "false");
 
   // Demo account: two-step simulated magic link, collection import, then synced changes.
   await page.goto("/auth");
-  await expect(page.getByTestId("simulated-badge").first()).toBeVisible();
   await page.getByLabel("Display name").fill("Test Digger");
   await page.getByTestId("sim-signin").click();
   await page.getByTestId("sim-signin-link").click();
@@ -34,7 +46,7 @@ test("simulated demo: account, export, re-export, admin and reset", async ({ pag
   await expect(page.getByTestId("inspector").getByTestId("save-release")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("inspector").getByTestId("release-save-status")).toHaveAttribute("data-saving", "false");
   await page.goto("/collection");
-  await expect(page.getByText(/synced to your demo account \(simulated\)/)).toBeVisible();
+  await expect(page.getByText(/synced to your account in this browser/)).toBeVisible();
   await page.goto("/auth");
   await expect(page.getByTestId("sim-sync")).toContainText(/[1-9]\d* changes synced/);
 
@@ -42,6 +54,7 @@ test("simulated demo: account, export, re-export, admin and reset", async ({ pag
   await page.goto("/settings");
   await expect(page.getByRole("button", { name: "Connect Spotify" })).toBeDisabled();
   await expect(page.getByTestId("integration-status").locator('[data-state="simulated"]')).toHaveCount(1);
+  await expect(page.getByTestId("simulated-badge").first()).toBeVisible();
   await page.getByTestId("sim-music-connect").click();
   await expect(page.getByTestId("sim-consent")).toBeVisible();
   await page.getByTestId("sim-consent-allow").click();
@@ -51,7 +64,6 @@ test("simulated demo: account, export, re-export, admin and reset", async ({ pag
   await page.goto("/");
   await page.getByTestId("sim-export-open").click();
   const dialog = page.getByTestId("sim-export");
-  await expect(dialog.getByTestId("simulated-badge")).toBeVisible();
   await dialog.getByTestId("sim-export-run").click();
   const report = dialog.getByTestId("sim-export-report");
   await expect(report).toHaveAttribute("data-status", "created");
@@ -91,7 +103,7 @@ test("simulated demo: account, export, re-export, admin and reset", async ({ pag
   await page.goto("/admin?tab=sources");
   const toggle = page.locator('[data-testid^="sim-source-toggle-"]', { hasText: "Disable" }).first();
   await toggle.click();
-  await expect(page.getByText("changed (simulated)")).toHaveCount(1);
+  await expect(page.getByText("changed in this browser")).toHaveCount(1);
   await page.goto("/admin?tab=runs");
   await page.getByTestId("sim-ingest-run").click();
   await expect(result).toBeVisible({ timeout: 30_000 });
@@ -105,7 +117,8 @@ test("simulated demo: account, export, re-export, admin and reset", async ({ pag
   await expect(page.getByTestId("sim-publish-version")).toHaveText("v2");
 
   // Guide shows progress; reset clears everything.
-  await page.goto("/demo");
+  await page.goto("/demo"); // the old guide address leads to Settings
+  await expect(page).toHaveURL(/\/settings#demo$/);
   for (const step of ["account", "connect", "export", "reexport", "review", "ingest", "publish", "save"]) await expect(page.locator(`[data-step="${step}"]`)).toHaveAttribute("data-done", "true");
   await page.screenshot({ path: `${SHOTS}/guide.png`, fullPage: true });
   await page.getByTestId("demo-reset").click();
@@ -117,6 +130,26 @@ test("simulated demo: account, export, re-export, admin and reset", async ({ pag
   await expect(page.getByTestId("sim-signin")).toBeVisible();
 
   expect(errors).toEqual([]);
+});
+
+test("outside Settings, the header's Demo badge is the only demo labelling", async ({ page }) => {
+  const banned = /\b(demo|demonstration|simulated?|simulation|fictional)\b|published crates are never altered/i;
+  // Open the export dialog and an inspector too, so their copy is checked.
+  for (const path of ["/", "/archive", "/crates/2026-W48", "/turntable", "/collection", "/auth", "/admin", "/admin?tab=runs", "/admin?tab=sources", "/admin?tab=publishing", "/admin?tab=matching", "/admin?tab=health"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    expect(await pageCopy(page), path).not.toMatch(banned);
+  }
+  await page.goto("/");
+  await page.getByTestId("crate-inspect").click();
+  expect(await pageCopy(page), "inspector").not.toMatch(banned);
+  await page.getByTestId("inspector-close").click();
+  await page.getByTestId("sim-export-open").click();
+  expect(await pageCopy(page), "export dialog").not.toMatch(banned);
+  // Settings keeps the full details.
+  await page.goto("/settings");
+  await expect(page.getByTestId("demo-section")).toContainText("fictional");
+  await expect(page.getByTestId("demo-section")).toContainText("simulated");
 });
 
 test("simulated demo API is unavailable for anything but the fixture run", async ({ request }) => {

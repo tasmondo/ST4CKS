@@ -11,7 +11,6 @@ import type { CrateView } from "@/types/view";
 import { exportPlaylist, type ExportReport } from "@/features/playlists/export";
 import { createSimulatedExportPort, type SimRecording } from "@/providers/simulated/music-service";
 import { useSimulation } from "@/stores/simulation";
-import { SimulatedBadge } from "./SimulatedBadge";
 
 export interface SimCandidate {
   recordingId: string;
@@ -54,7 +53,7 @@ export function SimExportDialog({ crate, candidates }: { crate: CrateView; candi
       });
       const r = await exportPlaylist({
         name: playlistName(crate.week.label),
-        description: `New vinyl releases recommended by independent record shops, ${crate.week.label}. Created by CR4TES (simulated).`,
+        description: `New vinyl releases recommended by independent record shops, ${crate.week.label}. Created by CR4TES.`,
         candidates: recordings.map((x) => ({ recordingId: x.recordingId, local: x })),
         port,
         includeReview,
@@ -78,21 +77,18 @@ export function SimExportDialog({ crate, candidates }: { crate: CrateView; candi
         }}
         data-testid="sim-export-open"
       >
-        Export playlist <SimulatedBadge className="ml-1" />
+        Export playlist
       </button>
       <dialog ref={ref} aria-labelledby="sim-export-h" className="m-auto max-h-[85dvh] w-[min(94vw,620px)] overflow-y-auto rounded-xl border border-[#3d3452] bg-[#16171a] p-5 text-sleeve backdrop:bg-black/60" data-testid="sim-export">
-        <div className="flex items-center gap-2">
-          <h2 id="sim-export-h" className="text-lg font-semibold">
-            Export this crate as a playlist
-          </h2>
-          <SimulatedBadge />
-        </div>
+        <h2 id="sim-export-h" className="text-lg font-semibold">
+          Export this crate as a playlist
+        </h2>
         <p className="mt-1 text-sm text-ink-muted">
-          &ldquo;{playlistName(crate.week.label)}&rdquo;: {recordings.length} candidate tracks, matched with the production confidence model against a simulated catalogue.
+          &ldquo;{playlistName(crate.week.label)}&rdquo;: {recordings.length} candidate tracks, matched with the production confidence model against the music service&rsquo;s catalogue.
         </p>
         {!connected ? (
           <div className="mt-4 flex flex-col gap-2">
-            <p className="text-sm">Connect the simulated music service first.</p>
+            <p className="text-sm">Connect the music service in Settings first.</p>
             <Link className="btn btn-sm self-start" href="/settings#sim-ms-h">
               Go to Settings
             </Link>
@@ -120,7 +116,7 @@ export function SimExportDialog({ crate, candidates }: { crate: CrateView; candi
             </p>
             {report.status !== "not_created" && report.playlistId && (
               <Link className="underline" href={`/settings#playlist-${report.playlistId}`}>
-                View it in the simulated library
+                View it in your library
               </Link>
             )}
             {report.errors.length > 0 && report.status !== "manually_modified" && <p className="text-[#e59a85]">{report.errors.join(" ")}</p>}

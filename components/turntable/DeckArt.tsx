@@ -1,5 +1,5 @@
 /**
- * Static and rotating equipment artwork for the CR4TES DD-1 deck (original
+ * Static and rotating equipment artwork for the CR4TES deck (original
  * design and branding — inspired by professional direct-drive decks, no
  * third-party marks).
  */
@@ -67,7 +67,11 @@ export const Chassis = memo(function Chassis({ quality }: { quality: "high" | "l
 
       {/* Original wordmark and model markings */}
       <text x="40" y="62" fontFamily="IBM Plex Sans, sans-serif" fontWeight="700" fontSize="22" letterSpacing="5" fill="#c9cdd0" fillOpacity="0.85">CR4TES</text>
-      <text x="40" y="82" fontFamily="IBM Plex Mono, monospace" fontSize="10.5" letterSpacing="2.5" fill="#93989a">DD-1 · QUARTZ DIRECT DRIVE</text>
+      <text x="40" y="84" fontFamily="IBM Plex Mono, monospace" fontSize="10.5" letterSpacing="2.5" fill="#93989a" data-testid="deck-marking">
+        <tspan x="40">QUARTZ</tspan>
+        <tspan x="40" dy="14">DIRECT</tspan>
+        <tspan x="40" dy="14">DRIVE</tspan>
+      </text>
 
       {/* Strobe illuminator housing (front-left of platter) */}
       <circle cx="58" cy="612" r="23" fill="#121314" />
@@ -93,9 +97,6 @@ export const Chassis = memo(function Chassis({ quality }: { quality: "high" | "l
 
       {/* Arm rest post */}
       <rect x={PIVOT.x - 13} y="552" width="26" height="38" rx="6" fill="#141516" stroke="#3a3e41" />
-      {/* Cue lever slot */}
-      <rect x="868" y="585" width="22" height="64" rx="10" fill="#0e0f10" stroke="#3a3e41" />
-      <text x="879" y="664" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="8.5" fill="#93989a" letterSpacing="1.2">CUE</text>
 
       {/* Pitch fader slot and scale */}
       <rect x="918" y="448" width="24" height="296" rx="5" fill="#0b0c0d" stroke="#000" strokeOpacity="0.6" />

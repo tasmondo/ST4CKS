@@ -17,6 +17,7 @@ export interface AdminScreensProps {
   week?: string;
   /** Show simulated admin actions (demo mode only). */
   sim: boolean;
+  /** Demo mode: show the browser-only note, and point to Settings for integration status. */
   demoBanner: boolean;
   data: AdminData;
   ingest?: React.ComponentProps<typeof SimIngestPanel>;
@@ -57,7 +58,7 @@ export function AdminScreens({ tab: tabParam, week, sim, demoBanner, data, inges
         <h1 className="text-3xl font-semibold tracking-tight">Discovery operations</h1>
         {demoBanner && (
           <p className="mt-2 rounded-md border border-[#4a3a2e] bg-[#1e1814] px-3 py-2 text-xs text-[#e6c9b4]" role="note">
-            Demo admin: these screens show the demonstration pipeline&rsquo;s real outputs over fictional sources. {sim ? `Actions marked Simulated are stored only in this browser${ingest?.where === "browser" ? "" : " and change nothing on the server"}; real approvals and publishing require live mode with an admin account.` : "Approvals and publishing actions require live mode with an admin account."}
+            {sim ? `Actions on these screens are stored only in this browser${ingest?.where === "browser" ? "" : " and change nothing on the server"}. Real approvals and publishing need an admin account.` : "Approvals and publishing need an admin account."}
           </p>
         )}
       </div>
@@ -159,7 +160,7 @@ export function AdminScreens({ tab: tabParam, week, sim, demoBanner, data, inges
         {tab === "matching" && (
           <>
             <p className="mb-3 text-ink-muted">
-              Match model {MATCHING_MODEL_VERSION} evaluated live against {matchingCases.cases.length} labelled fixtures (simulated provider results — no Spotify calls).
+              Match model {MATCHING_MODEL_VERSION} evaluated live against {matchingCases.cases.length} labelled fixtures (provider results come from the fixtures — no Spotify calls).
             </p>
             <table className="w-full min-w-[820px]">
               <thead>
@@ -223,7 +224,17 @@ export function AdminScreens({ tab: tabParam, week, sim, demoBanner, data, inges
             </section>
             <section>
               <h2 className="text-lg font-semibold">Integrations</h2>
-              <IntegrationList items={data.integrations} />
+              {demoBanner ? (
+                <p className="mt-1 text-sm text-ink-muted">
+                  The integration status is in{" "}
+                  <Link className="underline" href="/settings#int-h">
+                    Settings
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <IntegrationList items={data.integrations} />
+              )}
             </section>
           </div>
         )}

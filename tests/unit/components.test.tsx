@@ -46,6 +46,17 @@ describe("Turntable controls (UI-05, UI-12, UX-12)", () => {
     expect(screen.getByTestId("pitch-readout")).toHaveTextContent("0.0%");
     expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "0");
   });
+  it("has one speed button (33⅓), no cue lever, no readiness LED, and the marking on three lines without a model number", () => {
+    const { container } = render(<Turntable />);
+    expect(screen.getByTestId("speed-33")).toBeInTheDocument();
+    expect(screen.queryByTestId("speed-45")).toBeNull();
+    expect(screen.queryByTestId("cue-lever")).toBeNull();
+    expect(container.textContent).not.toMatch(/DD-1|\bCUE\b/);
+    const marking = container.querySelector('[data-testid="deck-marking"]')!;
+    expect([...marking.querySelectorAll("tspan")].map((t) => t.textContent)).toEqual(["QUARTZ", "DIRECT", "DRIVE"]);
+    // The only LEDs left are inside the start/stop, speed and pitch-reset buttons.
+    for (const led of container.querySelectorAll(".led")) expect(led.closest("button")).not.toBeNull();
+  });
   it("has no Technics branding or 'MOTOR CONTROL' text", () => {
     const { container } = render(<Turntable />);
     expect(container.textContent).not.toMatch(/technics|motor control/i);

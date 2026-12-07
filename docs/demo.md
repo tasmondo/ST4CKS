@@ -2,10 +2,16 @@
 
 Demo mode (the default, `CR4TES_MODE` unset) runs the whole product with no credentials. Two kinds of content are involved, and the UI keeps them apart.
 
-- **Demonstration data:** fictional shops, posts, releases and original audio. The crates are real output of the production adapters and pipeline (see [architecture.md](architecture.md#data-flow)). These are labelled "Demo data".
-- **Simulated services:** stand-ins for integrations that need accounts or credentials. They run entirely in the browser, send nothing to any external service, and every surface that uses one carries a **Simulated** badge. The integration list reports them as one separate entry, "Simulated services (demo)", with the state `simulated`. The real integrations keep their honest states, such as "Awaiting configuration".
+- **Demonstration data:** fictional shops, posts, releases and original audio. The crates are real output of the production adapters and pipeline (see [architecture.md](architecture.md#data-flow)).
+- **Simulated services:** stand-ins for integrations that need accounts or credentials. They run entirely in the browser and send nothing to any external service. The integration list reports them as one separate entry, "Simulated services (demo)", with the state `simulated`. The real integrations keep their honest states, such as "Awaiting configuration".
 
-`/demo` is a guided checklist of everything to try, with progress tracked in this browser, plus **Reset demo**. The "Demo data" badge in the header links to it.
+## Labelling
+
+The header carries one small **Demo** badge on every page. It links to the **Demo mode** section of Settings (`components/simulation/DemoSection.tsx`), which holds the full disclosure: what is fictional, what is simulated, what is never contacted. Settings also shows the integration status list and the simulated music-service card with its **Simulated** badge.
+
+No other page says "demo", "demonstration", "simulated" or "fictional": copy outside Settings describes behaviour plainly instead ("stored only in this browser", "nothing is saved", "No email is sent"). In demo mode the admin health tab points to Settings for the integration status. `tests/e2e/demo.spec.ts` checks the visible text, titles and labels of every main page, the inspector and the export dialog.
+
+The guided checklist of everything to try, with progress tracked in this browser, plus **Reset demo**, is part of that Settings section. `/demo` redirects there.
 
 ## What is simulated
 
@@ -13,7 +19,7 @@ Demo mode (the default, `CR4TES_MODE` unset) runs the whole product with no cred
 
 | Simulation | Active when | Stands in for | Where |
 | --- | --- | --- | --- |
-| Demo account and cloud sync | Demo mode and Supabase not configured | CR4TES accounts (Supabase magic-link sign-in) | `/auth`, `/collection` |
+| Account and cloud sync | Demo mode and Supabase not configured | CR4TES accounts (Supabase magic-link sign-in) | `/auth`, `/collection` |
 | Music service | Demo mode and Spotify not configured | Spotify connection, matching and playlist export | `/settings`, the "Export playlist" button on crate pages |
 | Admin actions | Demo mode | Review decisions, source toggles, ingestion runs, publishing | `/admin` |
 
@@ -58,7 +64,7 @@ Simulation state is kept in `localStorage` under `cr4tes.simulation` (`stores/si
 
 `npm run demo:standalone` writes `dist/standalone/`: the same app in demo mode, as static files that run entirely in the browser. It can be opened from any static host, or published as a claude.ai artifact; the artifact needs `-- --google-fonts`, see below.
 
-- **Same components.** `standalone/main.tsx` renders the shared components: crate, inspector, turntable, collection, settings, demo account, admin screens and demo guide. Small shims stand in for `next/link`, `next/navigation` and `next/dynamic`, and hash routing replaces the App Router. App paths map to plain hashes such as `#crate-2026-W48`, `#release-…`, `#admin-runs` and `#demo-guide` (`standalone/routes.ts`).
+- **Same components.** `standalone/main.tsx` renders the shared components: crate, inspector, turntable, collection, settings (with the demo section), account, and admin screens. Small shims stand in for `next/link`, `next/navigation` and `next/dynamic`, and hash routing replaces the App Router. App paths map to plain hashes such as `#crate-2026-W48`, `#release-…`, `#admin-runs` and `#preferences` (Settings); the older `#demo-guide` opens Settings too (`standalone/routes.ts`).
 - **Precomputed data.** At build time, `scripts/build-standalone.ts` writes `data.json`. It holds the catalogue views from `DemoCatalogRepository`, the admin data (including duplicate cases), and the integration status of a credential-free demo deployment. Every integration env var is cleared before the build, so no developer `.env` values can leak in.
 - **Ingestion in the browser.** "Run ingestion" runs the real adapters and pipeline in the page (`features/ingestion/demo-core.ts`) over `fixtures.json`, via an in-memory fixture fetcher. No server route is involved.
 - **Fonts.** By default the IBM Plex woff2 files ship with the build, so it makes no outside requests. With `-- --google-fonts`, the same families load from Google Fonts instead, which the claude.ai artifact viewer allows.
