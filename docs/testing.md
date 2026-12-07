@@ -25,7 +25,7 @@ PGHOST=/path/to/socket PGPORT=5432 PGUSER=postgres npm run test:sql
   - Validators, health and run history were recorded.
   - Anonymous users read published data through RLS.
   - The job queue enforced one job per slot, and the run lock admitted one worker at a time.
-- Playwright: **12 / 12 passed** (full journey, mobile, reduced motion, no-WebGL fallback, the cyclic crate with PLAY, crate swipes with mouse and touch (only sideways swipes of 60% of the screen's width move records; vertical swipes scroll the page), record removal, axe on 10 screens including `/demo` (which redirects to Settings) and `/auth`, security, and the three demo tests in `tests/e2e/demo.spec.ts`, one of which checks that no page outside Settings says "demo", "simulated" or "fictional").
+- Playwright: **12 / 12 passed** (full journey, mobile, reduced motion, no-WebGL fallback, the cyclic crate with PLAY, crate swipes with mouse and touch (only sideways swipes of 60% of the screen's width, capped at the crate's width, move records; vertical swipes scroll the page), record removal, axe on 10 screens including `/demo` (which redirects to Settings) and `/auth`, security, and the three demo tests in `tests/e2e/demo.spec.ts`, one of which checks that no page outside Settings says "demo", "simulated" or "fictional").
 - SQL/RLS: **11 / 11 checks passed** on PostgreSQL 16.
 - Standalone demo (`npm run test:standalone`): **2 / 2 passed** against `dist/standalone/` served as static files.
 - Lint: 0 errors (15 warnings). Typecheck: clean.
@@ -58,7 +58,7 @@ SP-01 to SP-10 are tagged and passing **against simulated Spotify responses**. T
 | ID | Where | How |
 | --- | --- | --- |
 | UI-01 stable order | e2e journey step 3 | Keyboard, buttons and Home move `data-active-index` deterministically (swipes queue during the pause after a swipe) |
-| UI-02 pointer/touch | e2e journey (crate swipes) | Mouse and touch: a sideways swipe of 60% of the screen's width moves exactly one record, a shorter one settles back, and a vertical swipe scrolls the page without moving records |
+| UI-02 pointer/touch | e2e journey (crate swipes) | Mouse and touch: a sideways swipe of 60% of the screen's width (capped at the crate's width) moves exactly one record, a shorter one settles back, and a vertical swipe scrolls the page without moving records |
 | UI-03 selection loads correct release/recording | e2e steps 4–8 | Inspector title and deck track match the selected record |
 | UI-04 no visible clipping | screenshots | Manual review of `test-results/journey/*.png` (not automated) |
 | UI-05 start/stop controls real demo audio | unit components + e2e step 8 | Disabled without playable audio; once started, the playback position advances |

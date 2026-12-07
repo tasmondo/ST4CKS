@@ -53,7 +53,7 @@ Catalogue UUIDs are derived from the pipeline's deterministic keys (`lib/databas
 
 ## Rendering
 
-**Crate.** Both renderers share `components/crate/physics.ts` (`sleevePose`) and `useCrateMotion` (a spring controller fed by sideways drags and swipes, sideways wheel movement and keys; a swipe must travel 60% of the screen's width (`SWIPE_SCREEN_FRACTION`) to move a record, and vertical swipes are left to the page so they scroll it).
+**Crate.** Both renderers share `components/crate/physics.ts` (`sleevePose`) and `useCrateMotion` (a spring controller fed by sideways drags and swipes, sideways wheel movement and keys; a swipe must travel 60% of the screen's width (`SWIPE_SCREEN_FRACTION`), capped at the crate's width, to move a record, and vertical swipes are left to the page so they scroll it).
 - `Crate3D` (R3F) uses `frameloop="demand"` and renders detailed textures only within ±10 sleeves of the active one.
 - `CrateCss` uses CSS 3D transforms and is used when WebGL is unavailable, the context is lost (`onFailure`), or quality is set to low.
 - A hidden `role="listbox"` list mirrors every release for assistive technology.

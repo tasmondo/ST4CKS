@@ -7,7 +7,7 @@
  *
  * Only horizontal swipes browse: a swipe left sends the front record to the
  * back, a swipe right brings the last one forward. A swipe has to travel the
- * step distance (60% of the screen's width, set by the crate) to move a
+ * step distance (60% of the screen's width, capped at the crate's width; set by the crate) to move a
  * record; anything shorter settles back. Vertical swipes are left to the page, so they scroll it.
  *
  * Swipes go one record at a time with a brief pause after each
@@ -28,7 +28,7 @@ export function useCrateMotion(count: number, index: number, onIndex: (i: number
   const dragging = useRef<null | { base: number; sx: number; sy: number; travel: number; moved: boolean }>(null);
   const listeners = useRef(new Set<Listener>());
   const raf = useRef(0);
-  const stepPx = useRef(600); // the travel needed to move one record (60% of the screen's width)
+  const stepPx = useRef(600); // the travel needed to move one record (see Crate's swipeDistance)
   const lockedUntil = useRef(0);
   const queued = useRef(0);
   const drainTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

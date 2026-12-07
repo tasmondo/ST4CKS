@@ -22,8 +22,8 @@ const Crate3D = dynamic(() => import("./Crate3D").then((m) => m.Crate3D), {
   loading: () => <div className="absolute inset-0 grid place-items-center text-sm text-alloy">Loading crate…</div>,
 });
 
-/** Travel (px) a swipe needs to move one record. */
-const swipeDistance = () => window.innerWidth * SWIPE_SCREEN_FRACTION;
+/** Travel (px) a swipe needs to move one record: 60% of the screen's width, but never more than the crate's width. */
+const swipeDistance = (crate: HTMLElement | null) => Math.min(window.innerWidth * SWIPE_SCREEN_FRACTION, crate?.clientWidth || Infinity);
 
 interface Props {
   crateKey: string;
@@ -108,16 +108,23 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
     if (handled) e.preventDefault();
   };
 
-  // A swipe must travel 60% of the screen's width to move a record.
+  // A swipe must travel 60% of the screen's width, capped at the crate's width, to move a record.
   const { setStepPx } = motion;
   useEffect(() => {
-    const update = () => setStepPx(swipeDistance());
+    const el = regionRef.current;
+    if (!el) return;
+    const update = () => setStepPx(swipeDistance(el));
     update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
     window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [setStepPx]);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [setStepPx, releases.length]);
 
-  // Only sideways wheel/trackpad movement browses (while the crate has focus), 60% of the screen's width per record; vertical scrolling always moves the page.
+  // Only sideways wheel/trackpad movement browses (while the crate has focus), the same distance per record as a swipe; vertical scrolling always moves the page.
   useEffect(() => {
     const el = regionRef.current;
     if (!el) return;
@@ -133,7 +140,7 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
         return;
       }
       acc += delta;
-      if (Math.abs(acc) >= swipeDistance()) {
+      if (Math.abs(acc) >= swipeDistance(el)) {
         step(acc > 0 ? 1 : -1);
         acc = 0;
       }
