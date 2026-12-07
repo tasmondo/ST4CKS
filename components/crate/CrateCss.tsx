@@ -44,10 +44,6 @@ export function CrateCss({ releases, activeIndex, motion, onSelect, onActivate }
   const dz = S * 0.024;
   const baseY = size.h * 0.9;
 
-  useEffect(() => {
-    motion.setStepPx(S * 0.22);
-  }, [S, motion]);
-
   // Per-frame transform updates (no React re-render).
   const applyRef = useRef<(pos: number) => void>(() => {});
   useLayoutEffect(() => {

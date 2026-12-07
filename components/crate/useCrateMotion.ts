@@ -5,6 +5,11 @@
  * swiped record goes to the back) and notifies subscribers each frame while
  * moving; the loop sleeps when settled (no idle GPU/CPU use).
  *
+ * Only horizontal swipes browse: a swipe left sends the front record to the
+ * back, a swipe right brings the last one forward. A swipe has to travel the
+ * full width of the crate (the step distance) to move a record; anything
+ * shorter settles back. Vertical swipes are left to the page, so they scroll it.
+ *
  * Swipes go one record at a time with a brief pause after each
  * (SWIPE_PAUSE_MS). Steps asked for during the pause (buttons, keys) are
  * queued and taken one by one; drags and wheel turns during it are ignored.
@@ -20,10 +25,10 @@ export function useCrateMotion(count: number, index: number, onIndex: (i: number
   const pos = useRef(index);
   const vel = useRef(0);
   const target = useRef(index);
-  const dragging = useRef<null | { base: number; lastT: number; v: number; axis: "x" | "y" | null; sx: number; sy: number; moved: boolean }>(null);
+  const dragging = useRef<null | { base: number; sx: number; sy: number; travel: number; moved: boolean }>(null);
   const listeners = useRef(new Set<Listener>());
   const raf = useRef(0);
-  const stepPx = useRef(70);
+  const stepPx = useRef(600); // the crate's width: the travel needed to move one record
   const lockedUntil = useRef(0);
   const queued = useRef(0);
   const drainTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -139,13 +144,13 @@ export function useCrateMotion(count: number, index: number, onIndex: (i: number
   }, []);
 
   const setStepPx = useCallback((px: number) => {
-    stepPx.current = Math.max(30, px);
+    stepPx.current = Math.max(60, px);
   }, []);
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (e.button !== 0 || count < 2 || isLocked() || queued.current) return;
-      dragging.current = { base: Math.round(target.current), lastT: performance.now(), v: 0, axis: null, sx: e.clientX, sy: e.clientY, moved: false };
+      dragging.current = { base: Math.round(target.current), sx: e.clientX, sy: e.clientY, travel: 0, moved: false };
     },
     [count, isLocked],
   );
@@ -156,20 +161,19 @@ export function useCrateMotion(count: number, index: number, onIndex: (i: number
       if (!d) return;
       const dx = e.clientX - d.sx;
       const dy = e.clientY - d.sy;
-      if (!d.axis) {
-        if (Math.hypot(dx, dy) < 6) return;
-        d.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (!d.moved) {
+        if (Math.hypot(dx, dy) < 8) return;
+        // A mostly vertical movement belongs to the page (it scrolls): let go of it.
+        if (Math.abs(dy) >= Math.abs(dx)) {
+          dragging.current = null;
+          return;
+        }
+        d.moved = true;
         (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
       }
-      d.moved = true;
-      // Pull toward you (drag down) or swipe left to send the front record to the back.
-      const travel = d.axis === "y" ? dy : -dx;
-      const now = performance.now();
-      const next = d.base + swipeBand(travel / stepPx.current);
-      const dt = Math.max(1, now - d.lastT) / 1000;
-      d.v = 0.7 * d.v + 0.3 * ((next - pos.current) / dt);
-      d.lastT = now;
-      pos.current = next;
+      // Swipe left to send the front record to the back, right to bring the last one forward.
+      d.travel = -dx;
+      pos.current = d.base + swipeBand(d.travel / stepPx.current);
       emit();
       loop();
     },
@@ -181,11 +185,10 @@ export function useCrateMotion(count: number, index: number, onIndex: (i: number
     dragging.current = null;
     if (!d) return false;
     if (d.moved) {
-      // One record per swipe: far enough, or flicked, and it goes; otherwise it settles back.
-      const offset = pos.current - d.base;
-      const dir = Math.abs(offset) > 0.28 ? Math.sign(offset) : Math.abs(d.v) > 3 ? Math.sign(d.v) : 0;
+      // One record per swipe, and only once the swipe has covered the crate's full width.
+      const dir = Math.abs(d.travel) >= stepPx.current ? Math.sign(d.travel) : 0;
       target.current = d.base;
-      vel.current = d.v * 0.3;
+      vel.current = 0;
       if (dir) commit(dir);
       else loop();
     }

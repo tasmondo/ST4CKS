@@ -147,6 +147,7 @@ body {
 .record-out {
   transform: translate(-75%, 6%) scale(1.04);
   opacity: 0;
+  pointer-events: none; /* hidden off the deck, over the crate: must not catch swipes */
 }
 .record-in {
   transform: translate(0, 0) scale(1);

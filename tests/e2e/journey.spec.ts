@@ -260,6 +260,62 @@ test("crate: swiped records go to the back, swipes pause between records, PLAY p
   await expect(page.getByTestId("start-stop")).toHaveAttribute("aria-pressed", "false");
 });
 
+test("crate: only full-width sideways swipes move records; vertical swipes scroll the page", async ({ page, browser }) => {
+  await page.goto("/?renderer=fallback");
+  const crate = page.getByTestId("crate");
+  await expect(crate).toHaveAttribute("data-renderer", "css");
+  const box = (await crate.boundingBox())!;
+  const y = box.y + box.height / 2;
+  const drag = async (fromX: number, toX: number, fromY = y, toY = y) => {
+    await page.mouse.move(fromX, fromY);
+    await page.mouse.down();
+    await page.mouse.move(toX, toY, { steps: 12 });
+    await page.mouse.up();
+    await page.waitForTimeout(700); // the pause after a swipe
+  };
+  // Up and down do nothing to the records.
+  await drag(box.x + box.width / 2, box.x + box.width / 2, box.y + 20, box.y + box.height - 20);
+  await expect(crate).toHaveAttribute("data-active-index", "0");
+  // A swipe shorter than the crate's width settles back.
+  await drag(box.x + box.width * 0.9, box.x + box.width * 0.2);
+  await expect(crate).toHaveAttribute("data-active-index", "0");
+  // A full-width swipe left sends the front record to the back...
+  await drag(box.x + box.width * 0.95, box.x - box.width * 0.07);
+  await expect(crate).toHaveAttribute("data-active-index", "1");
+  // ...and a full-width swipe right brings it forward again.
+  await drag(box.x + box.width * 0.05, box.x + box.width * 1.07);
+  await expect(crate).toHaveAttribute("data-active-index", "0");
+
+  // Touch: a vertical swipe over the crate scrolls the page and leaves the records alone;
+  // sideways, only a swipe across the crate's full width moves a record.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobile = await ctx.newPage();
+  await mobile.goto("/?renderer=fallback");
+  const mcrate = mobile.getByTestId("crate");
+  await expect(mcrate).toHaveAttribute("data-renderer", "css");
+  const cdp = await ctx.newCDPSession(mobile);
+  const swipe = async (x0: number, y0: number, x1: number, y1: number) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
+    for (let k = 1; k <= 10; k++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + ((x1 - x0) * k) / 10, y: y0 + ((y1 - y0) * k) / 10 }] });
+      await mobile.waitForTimeout(16);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await mobile.waitForTimeout(700);
+  };
+  let mb = (await mcrate.boundingBox())!;
+  await swipe(mb.x + mb.width / 2, mb.y + mb.height * 0.9, mb.x + mb.width / 2, mb.y + mb.height * 0.1);
+  expect(await mobile.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+  await expect(mcrate).toHaveAttribute("data-active-index", "0");
+  mb = (await mcrate.boundingBox())!;
+  const my = mb.y + mb.height / 2;
+  await swipe(mb.x + mb.width * 0.6, my, mb.x + mb.width * 0.2, my);
+  await expect(mcrate).toHaveAttribute("data-active-index", "0");
+  await swipe(mb.x + mb.width * 0.97, my, Math.max(0, mb.x - mb.width * 0.06), my);
+  await expect(mcrate).toHaveAttribute("data-active-index", "1");
+  await ctx.close();
+});
+
 test("record removal restores the unloaded state (UI-13)", async ({ page }) => {
   await page.goto("/");
   await inspectFirstPlayable(page);

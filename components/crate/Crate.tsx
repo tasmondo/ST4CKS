@@ -1,7 +1,7 @@
 "use client";
 /**
  * Interactive record crate: renderer selection (WebGL ↔ CSS fallback),
- * pointer/touch/wheel/keyboard browsing, explicit controls and a semantic
+ * sideways swipe/wheel and keyboard browsing (vertical swipes scroll the page), explicit controls and a semantic
  * HTML alternative for assistive technology. Browsing state lives in the
  * crate store, so it survives inspection, navigation and renderer changes.
  * The crate is cyclic: a swiped record goes to the back of the stack.
@@ -105,22 +105,35 @@ export function Crate({ crateKey, releases, onInspect, label, emptyMessage }: Pr
     if (handled) e.preventDefault();
   };
 
-  // Wheel browses only while the crate has interaction focus (never traps page scroll otherwise).
+  // A swipe must cover the crate's full width to move a record.
+  const { setStepPx } = motion;
+  useEffect(() => {
+    const el = regionRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      if (e) setStepPx(e.contentRect.width);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [setStepPx, releases.length]);
+
+  // Only sideways wheel/trackpad movement browses (while the crate has focus), a crate width per record; vertical scrolling always moves the page.
   useEffect(() => {
     const el = regionRef.current;
     if (!el) return;
     let acc = 0;
     const onWheel = (e: WheelEvent) => {
       if (!el.contains(document.activeElement) || releases.length < 2) return;
-      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      const delta = e.deltaX;
       e.preventDefault();
-      // One record per turn of the wheel; turns during the pause after a swipe are ignored.
+      // Turns during the pause after a swipe are ignored.
       if (isLocked()) {
         acc = 0;
         return;
       }
       acc += delta;
-      if (Math.abs(acc) > 60) {
+      if (Math.abs(acc) >= el.clientWidth) {
         step(acc > 0 ? 1 : -1);
         acc = 0;
       }
