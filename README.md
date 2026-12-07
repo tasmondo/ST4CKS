@@ -33,7 +33,7 @@ Every setting is listed in [`.env.example`](.env.example). Copy it to `.env.loca
 
 - **Weekly crate:** releases scored by the Release Discovery Score (recency 30, consensus 25, editorial 20, genre 15, metadata 10) with a threshold of 55 and at most 40 per crate. Weeks run Monday to Monday in Europe/London time.
 - **Crate browser:**
-  - WebGL (Three.js / R3F) stack of sleeves with sideways swipe, wheel and keyboard browsing. Swiping up and down scrolls the page; records respond only to left and right swipes, and a swipe has to cover the full width of the crate to move one. The crate is cyclic: each swiped record is lifted out and dropped in at the back, one record per swipe with a brief pause between swipes.
+  - WebGL (Three.js / R3F) stack of sleeves with sideways swipe, wheel and keyboard browsing. Swiping up and down scrolls the page; records respond only to left and right swipes, and a swipe has to travel 60% of the screen's width to move one. The crate is cyclic: each swiped record is lifted out and dropped in at the back, one record per swipe with a brief pause between swipes.
   - ↑ PREV, ↓ NEXT, ⊕ INFO (the record inspector) and ▷ PLAY (puts the front record's first playable track on the deck) below the crate.
   - CSS 3D fallback for no WebGL, lost context or low quality settings.
   - Hidden list for screen readers.

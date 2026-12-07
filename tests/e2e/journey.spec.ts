@@ -260,35 +260,41 @@ test("crate: swiped records go to the back, swipes pause between records, PLAY p
   await expect(page.getByTestId("start-stop")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("crate: only full-width sideways swipes move records; vertical swipes scroll the page", async ({ page, browser }) => {
+test("crate: only sideways swipes of 60% of the screen width move records; vertical swipes scroll the page", async ({ page, browser }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
   await page.goto("/?renderer=fallback");
   const crate = page.getByTestId("crate");
   await expect(crate).toHaveAttribute("data-renderer", "css");
   const box = (await crate.boundingBox())!;
   const y = box.y + box.height / 2;
+  const W = 900;
   const drag = async (fromX: number, toX: number, fromY = y, toY = y) => {
+    expect(Math.min(fromX, toX)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(fromX, toX)).toBeLessThanOrEqual(W);
     await page.mouse.move(fromX, fromY);
     await page.mouse.down();
     await page.mouse.move(toX, toY, { steps: 12 });
     await page.mouse.up();
     await page.waitForTimeout(700); // the pause after a swipe
   };
+  const right = box.x + box.width * 0.95;
   // Up and down do nothing to the records.
   await drag(box.x + box.width / 2, box.x + box.width / 2, box.y + 20, box.y + box.height - 20);
   await expect(crate).toHaveAttribute("data-active-index", "0");
-  // A swipe shorter than the crate's width settles back.
-  await drag(box.x + box.width * 0.9, box.x + box.width * 0.2);
+  // A swipe of half the screen's width settles back.
+  await drag(right, right - W * 0.5);
   await expect(crate).toHaveAttribute("data-active-index", "0");
-  // A full-width swipe left sends the front record to the back...
-  await drag(box.x + box.width * 0.95, box.x - box.width * 0.07);
+  // A swipe left of just over 60% of the screen's width sends the front record to the back...
+  await drag(right, right - W * 0.62);
   await expect(crate).toHaveAttribute("data-active-index", "1");
-  // ...and a full-width swipe right brings it forward again.
-  await drag(box.x + box.width * 0.05, box.x + box.width * 1.07);
+  // ...and the same swipe right brings it forward again.
+  await drag(right - W * 0.62, right);
   await expect(crate).toHaveAttribute("data-active-index", "0");
 
   // Touch: a vertical swipe over the crate scrolls the page and leaves the records alone;
-  // sideways, only a swipe across the crate's full width moves a record.
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  // sideways, only a swipe of 60% of the screen's width moves a record.
+  const MW = 390;
+  const ctx = await browser.newContext({ viewport: { width: MW, height: 844 }, isMobile: true, hasTouch: true });
   const mobile = await ctx.newPage();
   await mobile.goto("/?renderer=fallback");
   const mcrate = mobile.getByTestId("crate");
@@ -309,9 +315,10 @@ test("crate: only full-width sideways swipes move records; vertical swipes scrol
   await expect(mcrate).toHaveAttribute("data-active-index", "0");
   mb = (await mcrate.boundingBox())!;
   const my = mb.y + mb.height / 2;
-  await swipe(mb.x + mb.width * 0.6, my, mb.x + mb.width * 0.2, my);
+  const mright = mb.x + mb.width * 0.9;
+  await swipe(mright, my, mright - MW * 0.5, my);
   await expect(mcrate).toHaveAttribute("data-active-index", "0");
-  await swipe(mb.x + mb.width * 0.97, my, Math.max(0, mb.x - mb.width * 0.06), my);
+  await swipe(mright, my, mright - MW * 0.62, my);
   await expect(mcrate).toHaveAttribute("data-active-index", "1");
   await ctx.close();
 });

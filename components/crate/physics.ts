@@ -38,6 +38,9 @@ export function jitter(i: number, salt: number): number {
   return (s - Math.floor(s)) * 2 - 1;
 }
 
+/** A swipe must travel this fraction of the screen's width to move a record. */
+export const SWIPE_SCREEN_FRACTION = 0.6;
+
 /** Brief pause after each swipe before the next one is taken (ms). */
 export const SWIPE_PAUSE_MS = 550;
 export const SWIPE_PAUSE_REDUCED_MS = 300;

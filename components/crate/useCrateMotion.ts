@@ -7,8 +7,8 @@
  *
  * Only horizontal swipes browse: a swipe left sends the front record to the
  * back, a swipe right brings the last one forward. A swipe has to travel the
- * full width of the crate (the step distance) to move a record; anything
- * shorter settles back. Vertical swipes are left to the page, so they scroll it.
+ * step distance (60% of the screen's width, set by the crate) to move a
+ * record; anything shorter settles back. Vertical swipes are left to the page, so they scroll it.
  *
  * Swipes go one record at a time with a brief pause after each
  * (SWIPE_PAUSE_MS). Steps asked for during the pause (buttons, keys) are
@@ -28,7 +28,7 @@ export function useCrateMotion(count: number, index: number, onIndex: (i: number
   const dragging = useRef<null | { base: number; sx: number; sy: number; travel: number; moved: boolean }>(null);
   const listeners = useRef(new Set<Listener>());
   const raf = useRef(0);
-  const stepPx = useRef(600); // the crate's width: the travel needed to move one record
+  const stepPx = useRef(600); // the travel needed to move one record (60% of the screen's width)
   const lockedUntil = useRef(0);
   const queued = useRef(0);
   const drainTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -185,7 +185,7 @@ export function useCrateMotion(count: number, index: number, onIndex: (i: number
     dragging.current = null;
     if (!d) return false;
     if (d.moved) {
-      // One record per swipe, and only once the swipe has covered the crate's full width.
+      // One record per swipe, and only once the swipe has covered the step distance.
       const dir = Math.abs(d.travel) >= stepPx.current ? Math.sign(d.travel) : 0;
       target.current = d.base;
       vel.current = 0;
